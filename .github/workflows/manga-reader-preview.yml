@@ -47,14 +47,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: bbfb239d76f1e887bda0f682eddef79d1d30c8c5
+          ref: 66bad76c0d8fe0a064aa3482aca1b416e87c00d1
           persist-credentials: false
 
       - name: Verify pinned source revision
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "bbfb239d76f1e887bda0f682eddef79d1d30c8c5"
+          test "$(git rev-parse HEAD)" = "66bad76c0d8fe0a064aa3482aca1b416e87c00d1"
           grep -Fq 'minSdk = 26' app/build.gradle.kts
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -176,11 +176,11 @@ jobs:
           set -euo pipefail
           tag="manga-v2-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cat > release-notes.md <<'RELEASE_NOTES'
-          Integrated manga account tracking into My List and Details, improved missing-cover handling, fixed reader journal docking, and added a dedicated chapter list. Android 8 or newer.
+          Redesigned manga Discover and Calendar to match anime, polished reading cards and reader settings, improved journal docking, restored page swipes, and added Webtoon pinch and double-tap zoom. Android 8 or newer.
 
           Based on [AniLife](https://github.com/anilifecommunity/android-and-tv). Parser code from [Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/tree/3432a85ac02ce99824cf841aca40bfd3af78ed3f), GPLv3; see source and notices.
           This app uses code from [Morphe](https://morphe.software).
-          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/bbfb239d76f1e887bda0f682eddef79d1d30c8c5
+          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/66bad76c0d8fe0a064aa3482aca1b416e87c00d1
           RELEASE_NOTES
           gh release create "$tag" dist/Anilumos.apk dist/SHA256SUMS dist/SIGNING-CERTIFICATE-SHA256.txt dist/BUILD-REVISION.txt --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Manga v2 — signed mobile preview" --notes-file release-notes.md --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
