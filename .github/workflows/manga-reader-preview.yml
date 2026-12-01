@@ -47,14 +47,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 82fed83e3459ed62a21f7d0c16ebbd448e6a03e6
+          ref: 2d8daf302b1a09a286e530b974a27695e6ed77c6
           persist-credentials: false
 
       - name: Verify pinned source revision
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "82fed83e3459ed62a21f7d0c16ebbd448e6a03e6"
+          test "$(git rev-parse HEAD)" = "2d8daf302b1a09a286e530b974a27695e6ed77c6"
           grep -Fq 'minSdk = 26' app/build.gradle.kts
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -176,11 +176,11 @@ jobs:
           set -euo pipefail
           tag="manga-v2-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cat > release-notes.md <<'RELEASE_NOTES'
-          Added offline manga chapter downloads for built-in reading providers, with bulk selection, background queue, pause/resume and offline reader integration. Android 8 or newer.
+          Redesigned manga downloads, added My List removal, and matched reader and journal controls to the anime glass UI.
 
           Based on [AniLife](https://github.com/anilifecommunity/android-and-tv). Parser code from [Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/tree/3432a85ac02ce99824cf841aca40bfd3af78ed3f), GPLv3; see source and notices.
           This app uses code from [Morphe](https://morphe.software).
-          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/82fed83e3459ed62a21f7d0c16ebbd448e6a03e6
+          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/2d8daf302b1a09a286e530b974a27695e6ed77c6
           RELEASE_NOTES
           gh release create "$tag" dist/Anilumos.apk dist/SHA256SUMS dist/SIGNING-CERTIFICATE-SHA256.txt dist/BUILD-REVISION.txt --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Manga v2 — signed mobile preview" --notes-file release-notes.md --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
