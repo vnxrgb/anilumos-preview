@@ -47,14 +47,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: ab351e514b4a6464821da1abae7b929ae809bf27
+          ref: 2b5bc8015880cf7ff484de8658f5b859af644ecf
           persist-credentials: false
 
       - name: Verify pinned source revision
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "ab351e514b4a6464821da1abae7b929ae809bf27"
+          test "$(git rev-parse HEAD)" = "2b5bc8015880cf7ff484de8658f5b859af644ecf"
           grep -Fq 'minSdk = 26' app/build.gradle.kts
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -176,11 +176,11 @@ jobs:
           set -euo pipefail
           tag="manga-v2-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cat > release-notes.md <<'RELEASE_NOTES'
-          Refined player ambient lighting and translucent controls.
+          Refined ambient lighting around video borders.
 
           Based on [AniLife](https://github.com/anilifecommunity/android-and-tv). Parser code from [Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/tree/3432a85ac02ce99824cf841aca40bfd3af78ed3f), GPLv3; see source and notices.
           This app uses code from [Morphe](https://morphe.software).
-          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/ab351e514b4a6464821da1abae7b929ae809bf27
+          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/2b5bc8015880cf7ff484de8658f5b859af644ecf
           RELEASE_NOTES
           gh release create "$tag" dist/Anilumos.apk dist/SHA256SUMS dist/SIGNING-CERTIFICATE-SHA256.txt dist/BUILD-REVISION.txt --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Manga v2 — signed mobile preview" --notes-file release-notes.md --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
