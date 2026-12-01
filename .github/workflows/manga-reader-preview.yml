@@ -47,14 +47,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: a5ec73a9acae2a5b7a30b532d11c72bf36e9b73b
+          ref: b967da4b540182aaceb5849559c2c3da69e958b5
           persist-credentials: false
 
       - name: Verify pinned source revision
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "a5ec73a9acae2a5b7a30b532d11c72bf36e9b73b"
+          test "$(git rev-parse HEAD)" = "b967da4b540182aaceb5849559c2c3da69e958b5"
           grep -Fq 'minSdk = 26' app/build.gradle.kts
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -176,11 +176,11 @@ jobs:
           set -euo pipefail
           tag="manga-v2-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cat > release-notes.md <<'RELEASE_NOTES'
-          Redesigned reader controls with circular glass buttons, unified bookmarks and quick appearance settings.
+          Improved manga glass dialogs, light-mode contrast, Webtoon image quality and provider diagnostics.
 
           Based on [AniLife](https://github.com/anilifecommunity/android-and-tv). Parser code from [Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/tree/3432a85ac02ce99824cf841aca40bfd3af78ed3f), GPLv3; see source and notices.
           This app uses code from [Morphe](https://morphe.software).
-          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/a5ec73a9acae2a5b7a30b532d11c72bf36e9b73b
+          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/b967da4b540182aaceb5849559c2c3da69e958b5
           RELEASE_NOTES
           gh release create "$tag" dist/Anilumos.apk dist/SHA256SUMS dist/SIGNING-CERTIFICATE-SHA256.txt dist/BUILD-REVISION.txt --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Manga v2 — signed mobile preview" --notes-file release-notes.md --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
