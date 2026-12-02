@@ -1,0 +1,175 @@
+name: Signed tablet polish mobile preview
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tablet-polish-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: anilumos-tablet-polish-preview
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8
+
+jobs:
+  publish:
+    name: Verify, sign and publish universal mobile APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: release
+    env:
+      ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
+      MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
+      MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
+      SIMKL_CLIENT_ID: ${{ vars.SIMKL_CLIENT_ID }}
+      DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+      DISCORD_INVITE_URL: ${{ vars.DISCORD_INVITE_URL }}
+      DIAGNOSTICS_UPLOAD_URL: ${{ vars.DIAGNOSTICS_UPLOAD_URL }}
+      OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
+      KARTOONS_ACCOUNT_TOKENS: ${{ secrets.KARTOONS_ACCOUNT_TOKENS }}
+      KARTOONS_TOKENS_MIRROR_URL: ${{ vars.KARTOONS_TOKENS_MIRROR_URL }}
+      RIFT_FIREBASE_API_KEY: ${{ secrets.RIFT_FIREBASE_API_KEY }}
+      ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+      ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+      ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+      ANDROID_SIGNING_KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
+      ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Build the exact tablet-polish revision; release requires tests, lint and signing checks.
+      - name: Check out experimental branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: vnxrgb/Anilumos
+          ref: f303ca9637df628063d46db8a8e8bfc81445ead6
+          persist-credentials: false
+
+      - name: Verify pinned source revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "f303ca9637df628063d46db8a8e8bfc81445ead6"
+          grep -Fq 'minSdk = 26' app/build.gradle.kts
+          grep -Fq 'val appVersionCode = 21' app/build.gradle.kts
+
+      - name: Require AniList and MyAnimeList OAuth configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI; do
+            value="${!name:-}"
+            if [[ -z "${value//[[:space:]]/}" ]]; then
+              echo "::error::Missing required OAuth setting: $name. Refusing to publish an APK with broken account login."
+              exit 1
+            fi
+          done
+
+      - name: Check protected signing configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANDROID_SIGNING_KEYSTORE_BASE64 ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_PASSWORD ANDROID_SIGNING_KEY_ALIAS ANDROID_SIGNING_CERT_SHA256; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required release signing secret or variable: $name"
+              exit 1
+            fi
+          done
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: false
+
+      - name: Restore protected signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_SIGNING_KEYSTORE_BASE64"
+          test -n "$ANDROID_SIGNING_STORE_PASSWORD"
+          test -n "$ANDROID_SIGNING_KEY_PASSWORD"
+          test -n "$ANDROID_SIGNING_KEY_ALIAS"
+          test -n "$ANDROID_SIGNING_CERT_SHA256"
+          mkdir -p .release
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > .release/anilumos-release.jks
+          chmod 600 .release/anilumos-release.jks
+          {
+            printf 'storeFile=.release/anilumos-release.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_SIGNING_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_SIGNING_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_SIGNING_KEY_PASSWORD"
+          } > keystore.properties
+          chmod 600 keystore.properties
+
+      - name: Unit tests, lint and signed mobile release build
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if GITHUB_SHA="$(git rev-parse HEAD)" ./gradlew :manga-engine:testDebugUnitTest :app:testMobileDebugUnitTest :app:lintMobileDebug :app:assembleMobileRelease --max-workers=2 --no-configuration-cache --console=plain --stacktrace > gradle-build.log 2>&1; then
+              cat gradle-build.log
+              exit 0
+            fi
+            cat gradle-build.log
+            if ! grep -Eq 'Received status code 429|Too Many Requests|HTTP 429' gradle-build.log; then exit 1; fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep $((attempt * 120))
+          done
+
+      - name: Verify universal release APK and signer's identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          apk="app/build/outputs/apk/mobile/release/Anilumos.apk"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/35.0.1/zipalign" -c -P 16 4 "$apk"
+          fingerprint="$("$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test -n "$fingerprint"
+          test "${fingerprint,,}" = "${ANDROID_SIGNING_CERT_SHA256,,}"
+          package_line="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk" | head -n 1)"
+          [[ "$package_line" == *"name='com.anilumos.app'"* ]]
+          [[ "$package_line" == *"versionCode='21'"* ]]
+          "$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk" > dist/apk-badging.tmp
+          grep -Fx "sdkVersion:'26'" dist/apk-badging.tmp
+          rm dist/apk-badging.tmp
+          cp "$apk" dist/Anilumos.apk
+          printf '%s\n' "$fingerprint" > dist/SIGNING-CERTIFICATE-SHA256.txt
+          (cd dist && sha256sum Anilumos.apk SIGNING-CERTIFICATE-SHA256.txt > SHA256SUMS)
+          printf '%s\n' "AniLumos Tablet Polish preview: $(git rev-parse HEAD)" > dist/BUILD-REVISION.txt
+
+      - name: Publish experimental prerelease (never latest)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="tablet-polish-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cat > release-notes.md <<'RELEASE_NOTES'
+          Improved tablet and split-screen layouts, Wrapped cards, and compact player controls.
+          Redesigned volume and brightness overlays with neutral glass and white sliders.
+
+          Based on [AniLife](https://github.com/anilifecommunity/android-and-tv). Parser code from [Kotatsu-Redo](https://github.com/Kotatsu-Redo/kotatsu-parsers-redo/tree/3432a85ac02ce99824cf841aca40bfd3af78ed3f), GPLv3; see source and notices.
+          This app uses code from [Morphe](https://morphe.software).
+          Experimental preview; physical-device validation pending. Source: https://github.com/vnxrgb/Anilumos/tree/f303ca9637df628063d46db8a8e8bfc81445ead6
+          RELEASE_NOTES
+          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Tablet Polish — signed mobile preview" --notes-file release-notes.md --prerelease --latest=false
+          echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove restored signing material
+        if: always()
+        shell: bash
+        run: rm -f keystore.properties .release/anilumos-release.jks
