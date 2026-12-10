@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: feature/tv-compat-current
+          ref: 1275a7d76395793ce1024d845ebeb2e296ee3e5c # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -166,9 +166,10 @@ jobs:
           Branch: 'feature/tv-compat-current'
 
           Changes:
-          - Android TV compatibility updates.
-          - Minimum Android version raised to 6.0.
-          - AniLumos Wrapped adapted for TV.
+          - TV Journal and Wrapped.
+          - Adaptive TV layouts and remote focus fixes.
+          - Native episode-note input and lower-cost ambient effects.
+          - Android 6.0 minimum.
 
           Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
           Remote navigation, playback, QR pairing and low-end Fire TV performance still need physical testing.
