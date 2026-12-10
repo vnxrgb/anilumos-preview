@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: preview-tv-signed-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   tv:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 1ce64fb8624dade23b28dce0ce854c52c0c9cb67 # feature/tv-compat-current
+          ref: c5dcfbd428fa11ad39fbbeab4038b94fb41a3d89 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -169,6 +169,7 @@ jobs:
           - TV Journal and Wrapped.
           - Adaptive TV layouts and remote focus fixes.
           - Native episode-note input and lower-cost ambient effects.
+          - QR pairing on TV and clearer manual login options.
           - Android 6.0 minimum.
 
           Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
