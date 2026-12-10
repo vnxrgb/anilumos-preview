@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: feature/tv-polish
+          ref: feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -163,13 +163,12 @@ jobs:
           **ANDROID TV / AMAZON FIRE TV ALPHA — RELEASE-SIGNED, EXPERIMENTAL, NOT FOR PHONES**
 
           Source: [vnxrgb/Anilumos@${SOURCE_SHA}](https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA})
-          Branch: 'feature/tv-polish'
+          Branch: 'feature/tv-compat-current'
 
-          Changes since the previous signed TV preview:
-          - Hardened GitHub TV direct-update selection and download validation.
-          - Rejects incomplete release assets, invalid update metadata and untrusted redirects.
-          - Preserves existing TV-specific layouts, focus navigation and pairing implementation.
-          - Further mobile feature parity and real-device behavior remain unverified.
+          Changes:
+          - Android TV compatibility updates.
+          - Minimum Android version raised to 6.0.
+          - AniLumos Wrapped adapted for TV.
 
           Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
           Remote navigation, playback, QR pairing and low-end Fire TV performance still need physical testing.
