@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 1275a7d76395793ce1024d845ebeb2e296ee3e5c # feature/tv-compat-current
+          ref: 1ce64fb8624dade23b28dce0ce854c52c0c9cb67 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
