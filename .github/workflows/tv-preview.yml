@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: c5dcfbd428fa11ad39fbbeab4038b94fb41a3d89 # feature/tv-compat-current
+          ref: e8d606b45b6af29eeb25b60fe5c09a7c76b5619a # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -166,11 +166,11 @@ jobs:
           Branch: 'feature/tv-compat-current'
 
           Changes:
-          - TV Journal and Wrapped.
-          - Adaptive TV layouts and remote focus fixes.
-          - Native episode-note input and lower-cost ambient effects.
-          - QR pairing on TV and clearer manual login options.
-          - Android 6.0 minimum.
+          - TV pairing layout and QR connection handling.
+          - Manual login renderer recovery and keyboard visibility.
+          - Player settings navigation and automatic skip focus.
+          - Anime-specific Journal and batch download selection.
+          - Cinematic spotlight, ranked trending anime and light-mode contrast.
 
           Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
           Remote navigation, playback, QR pairing and low-end Fire TV performance still need physical testing.
