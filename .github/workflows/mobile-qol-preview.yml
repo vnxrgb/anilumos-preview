@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: e8b086ad7b35b954bb6a84ac666512dfd6e2ae0a
+          ref: 84e0c765501025af6c4833463da6d7f3b75c3aa1
           persist-credentials: false
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -146,7 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="mobile-qol-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos — playback and Smart Downloads preview" --notes "$(printf '%s\n' '- Enhanced Smart Downloads for anime and manga.' '- Improved server-switch stability and ambient frame handling.' '- Updated download, backup and diagnostic branding.' '- Updated AniKoto domain.' '- Fixed subtitle URL handling and availability checks.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
+          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos — playback and Smart Downloads preview" --notes "$(printf '%s\n' '- Start Smart Downloads at 60% playback for every episode-count setting.' '- Improved rolling download queue and watched episode cleanup.' '- Restored ambient lighting in offline playback.' '- Clarified download readiness counts.' '- Improved server-switch stability and ambient frame handling.' '- Updated download, backup and diagnostic branding.' '- Updated AniKoto domain.' '- Fixed subtitle URL handling and availability checks.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove restored signing material
