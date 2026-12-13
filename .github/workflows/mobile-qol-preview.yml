@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: d123d9d0991e25ab5209b6e3603d417446be45d6
+          ref: bbf96a032ac4e851da638f6bd2d0a297dc51e29d
           persist-credentials: false
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -146,7 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="mobile-qol-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Mobile Quality of Life — signed preview" --notes "$(printf '%s\n' '- In-app mini-player (native streaming).' '- Smart episode downloads and automatic offline cleanup.' '- Searchable download settings.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
+          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Mobile Quality of Life — signed preview" --notes "$(printf '%s\n' '- In-app mini-player (native streaming).' '- Smart episode downloads and automatic offline cleanup.' '- Searchable download settings.' '- Renamed the download folder to Anilumos.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove restored signing material
