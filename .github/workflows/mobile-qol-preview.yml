@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 27718d003937d41df6ea6c0f97768f0b8beed9b2
+          ref: d88b68cc0b49aaa58ba43243ca905f2525fb8572
           persist-credentials: false
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -146,7 +146,7 @@ jobs:
         run: |
           set -euo pipefail
           tag="mobile-qol-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos — playback and Smart Downloads preview" --notes "$(printf '%s\n' '- Added Netflix-style Download Next Episode and optional watched-download replacement.' '- Improved server-switch stability and ambient frame handling.' '- Updated download, backup and diagnostic branding.' '- Updated AniKoto domain.' '- Fixed subtitle URL handling and availability checks.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
+          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos — playback and Smart Downloads preview" --notes "$(printf '%s\n' '- Improved Smart Downloads with multiple upcoming episodes, subtitle safeguards, storage allowance and release tracking.' '- Improved server-switch stability and ambient frame handling.' '- Updated download, backup and diagnostic branding.' '- Updated AniKoto domain.' '- Fixed subtitle URL handling and availability checks.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove restored signing material
