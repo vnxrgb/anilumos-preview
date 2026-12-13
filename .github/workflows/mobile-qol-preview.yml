@@ -1,4 +1,4 @@
-name: Signed Mobile Quality of Life mobile preview
+name: Signed branding fixes mobile preview
 
 on:
   push:
@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 060cd1f3c6aa05515fcf11dcdc643a711b1e2cc8
+          ref: 018ab57d911e4793adeebbab0448a910dfe814ff
           persist-credentials: false
 
       - name: Require AniList and MyAnimeList OAuth configuration
@@ -139,14 +139,14 @@ jobs:
           cp "$apk" dist/Anilumos.apk
           printf '%s\n' "$fingerprint" > dist/SIGNING-CERTIFICATE-SHA256.txt
           (cd dist && sha256sum Anilumos.apk SIGNING-CERTIFICATE-SHA256.txt > SHA256SUMS)
-          printf '%s\n' "AniLumos Mobile Quality of Life preview: $(git rev-parse HEAD)" > dist/BUILD-REVISION.txt
+          printf '%s\n' "AniLumos branding fixes preview: $(git rev-parse HEAD)" > dist/BUILD-REVISION.txt
 
       - name: Publish experimental prerelease (never latest)
         shell: bash
         run: |
           set -euo pipefail
           tag="mobile-qol-preview-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos Mobile Quality of Life — signed preview" --notes "$(printf '%s\n' '- In-app mini-player (native streaming).' '- Smart episode downloads and automatic offline cleanup.' '- Searchable download settings.' '- Updated download and backup branding to Anilumos.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
+          gh release create "$tag" dist/Anilumos.apk --repo vnxrgb/anilumos-preview --target "$GITHUB_SHA" --title "AniLumos — branding fixes preview" --notes "$(printf '%s\n' '- Updated download and backup branding to Anilumos.' '' 'Experimental mobile preview; device testing required. May replace the installed stable app.' 'Based on AniLife. Uses code from Morphe. See LICENSE and notices.')" --prerelease --latest=false
           echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Anilumos.apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove restored signing material
