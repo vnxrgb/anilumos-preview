@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 018ab57d911e4793adeebbab0448a910dfe814ff
+          ref: aca84bb50907929eaf5074c54a13153ab03e9f91
           persist-credentials: false
 
       - name: Require AniList and MyAnimeList OAuth configuration
