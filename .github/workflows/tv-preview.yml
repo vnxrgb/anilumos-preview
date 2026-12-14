@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 2d335c4346a2722b82a7e6bd2a00db54cd67f0aa # feature/tv-compat-current
+          ref: e1c08395129fc5f952bf2cc32da573173e6a320c # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -190,6 +190,9 @@ jobs:
 
           - Added QR sign-in in TV Settings and improved QR rendering.
           - Fixed light-theme profile and player control contrast.
+          - Persistent navigation with distinct active tab and remote focus.
+          - Improved Light, Dark and AMOLED consistency, account headers and detail artwork contrast.
+          - Lightweight TV glass surfaces and reduced ambient rendering overhead.
           - Improved navigation spacing, Watch Order and Home headings.
           - Redesigned cinematic Home banner with Watch, More Info and cleaner carousel controls.
           - Refined anime details and Journal layouts, with a separate return-to-top shortcut.
