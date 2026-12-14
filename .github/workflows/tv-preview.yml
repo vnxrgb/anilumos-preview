@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 6475a2ae89f002ecba953a9e67e5f4c0c2675546 # feature/tv-compat-current
+          ref: 2d335c4346a2722b82a7e6bd2a00db54cd67f0aa # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -171,31 +171,6 @@ jobs:
           PY
 
 
-      - name: Build separate release-signed phone simulator
-        id: simulator_build
-        continue-on-error: true
-        if: steps.preview_guard.outputs.skip != 'true'
-        run: ./gradlew :app:assembleTvRelease -PtvPhoneSimulator=true --max-workers=2 --no-configuration-cache --console=plain
-
-      - name: Verify phone simulator identity and signature
-        id: simulator_verify
-        continue-on-error: true
-        if: steps.preview_guard.outputs.skip != 'true' && steps.simulator_build.outcome == 'success'
-        shell: bash
-        run: |
-          set -euo pipefail
-          apk="app/build/outputs/apk/tv/release/Anilumos_tv.apk"
-          test -s "$apk"
-          signer="$ANDROID_HOME/build-tools/35.0.1/apksigner"
-          "$signer" verify --verbose "$apk"
-          fingerprint="$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
-          [[ -n "$fingerprint" && "${fingerprint,,}" == "${ANDROID_SIGNING_CERT_SHA256,,}" ]]
-          badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
-          grep -Fq "name='com.anilumos.app.tvsimulator'" <<< "$badging"
-          grep -Fq "application-label:'AniLumos TV Simulator'" <<< "$badging"
-          ! grep -Fq 'application-debuggable' <<< "$badging"
-          cp "$apk" dist/AniLumos-TV-Simulator.apk
-
       - name: Publish permanent experimental TV release
         if: steps.preview_guard.outputs.skip != 'true'
         env:
@@ -213,16 +188,16 @@ jobs:
           cat > notes.md <<EOF
           **TV ALPHA — EXPERIMENTAL**
 
-          - Fixed TV navigation and Settings access.
+          - Added QR sign-in in TV Settings and improved QR rendering.
+          - Fixed light-theme profile and player control contrast.
+          - Improved navigation spacing, Watch Order and Home headings.
           - Redesigned cinematic Home banner with Watch, More Info and cleaner carousel controls.
           - Refined anime details and Journal layouts, with a separate return-to-top shortcut.
           - Improved ambient lighting, theme contrast and playback controls.
           - Fixed settings search and remote navigation checks.
 
           TV APK: Android TV / Fire TV.
-          If included, the simulator APK is a separate landscape TV app for Android phones, with a virtual remote.
           Release-signed source: ${SOURCE_SHA:0:12}.
-          Earlier debug-signed simulator installations may require uninstalling before switching to the signed simulator. This does not affect the stable mobile app.
 
           Physical-device playback, navigation and account sign-in remain unverified.
 
@@ -231,11 +206,6 @@ jobs:
           # Explicit repository target matters because checkout pulls source from a different repo.
           # Log a specific publishing-permission failure without exposing credentials.
           files=(dist/AniLumos-TV-ALPHA-signed.apk dist/TV-UPDATE.json)
-          if [[ '${{ steps.simulator_verify.outcome }}' == 'success' && -s dist/AniLumos-TV-Simulator.apk ]]; then
-            files+=(dist/AniLumos-TV-Simulator.apk)
-          else
-            echo '::warning::Optional phone simulator did not pass verification; TV preview can still publish.'
-          fi
           if ! gh release create "$TAG" "${files[@]}" \
             --repo vnxrgb/anilumos-preview \
             --target "$GITHUB_SHA" --prerelease --title "TV / Fire TV ALPHA | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
@@ -246,9 +216,6 @@ jobs:
           assets="$(gh release view "$TAG" --repo "$GH_REPO" --json assets --jq '.assets[].name')"
           grep -Fxq 'AniLumos-TV-ALPHA-signed.apk' <<< "$assets"
           grep -Fxq 'TV-UPDATE.json' <<< "$assets"
-          if [[ '${{ steps.simulator_verify.outcome }}' == 'success' ]]; then
-            grep -Fxq 'AniLumos-TV-Simulator.apk' <<< "$assets"
-          fi
           echo "TV prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
 
 # Rebuild consolidated glass UI and release guided tour preview.
