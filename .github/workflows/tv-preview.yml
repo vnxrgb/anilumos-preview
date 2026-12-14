@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: d924edeba72be9f21e3d74d63ab5b86481ec9071 # feature/tv-compat-current
+          ref: bda8333bd4feca6ae488dbd8c9d0a39b023a01cf # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -172,11 +172,15 @@ jobs:
 
 
       - name: Build separate release-signed phone simulator
+        id: simulator_build
+        continue-on-error: true
         if: steps.preview_guard.outputs.skip != 'true'
         run: ./gradlew :app:assembleTvRelease -PtvPhoneSimulator=true --max-workers=2 --no-configuration-cache --console=plain
 
       - name: Verify phone simulator identity and signature
-        if: steps.preview_guard.outputs.skip != 'true'
+        id: simulator_verify
+        continue-on-error: true
+        if: steps.preview_guard.outputs.skip != 'true' && steps.simulator_build.outcome == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -209,14 +213,14 @@ jobs:
           cat > notes.md <<EOF
           **TV ALPHA — EXPERIMENTAL**
 
-          - Mobile-style anime details and player.
-          - Top glass navigation and cinematic Home with Ambient Home.
-          - Ambient Cinema, Afterglow, Journal and Wrapped improvements.
-          - Franchise Watch Order and account configuration fixes.
+          - Fixed TV navigation and Settings access.
+          - Refined Home, anime details and Journal layouts.
+          - Improved ambient lighting, theme contrast and playback controls.
+          - Fixed settings search and remote navigation checks.
 
           TV APK: Android TV / Fire TV.
-          Simulator APK: separate landscape TV app for Android phones, with a virtual remote.
-          Both are release-signed and built from source ${SOURCE_SHA:0:12}.
+          If included, the simulator APK is a separate landscape TV app for Android phones, with a virtual remote.
+          Release-signed source: ${SOURCE_SHA:0:12}.
           Earlier debug-signed simulator installations may require uninstalling before switching to the signed simulator. This does not affect the stable mobile app.
 
           Physical-device playback, navigation and account sign-in remain unverified.
@@ -225,7 +229,13 @@ jobs:
           EOF
           # Explicit repository target matters because checkout pulls source from a different repo.
           # Log a specific publishing-permission failure without exposing credentials.
-          if ! gh release create "$TAG" dist/AniLumos-TV-ALPHA-signed.apk dist/AniLumos-TV-Simulator.apk dist/TV-UPDATE.json \
+          files=(dist/AniLumos-TV-ALPHA-signed.apk dist/TV-UPDATE.json)
+          if [[ '${{ steps.simulator_verify.outcome }}' == 'success' && -s dist/AniLumos-TV-Simulator.apk ]]; then
+            files+=(dist/AniLumos-TV-Simulator.apk)
+          else
+            echo '::warning::Optional phone simulator did not pass verification; TV preview can still publish.'
+          fi
+          if ! gh release create "$TAG" "${files[@]}" \
             --repo vnxrgb/anilumos-preview \
             --target "$GITHUB_SHA" --prerelease --title "TV / Fire TV ALPHA | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
             echo "::error::TV build and release signature passed, but GitHub denied prerelease creation. Check preview repository Actions token permissions and release policy."
@@ -235,7 +245,9 @@ jobs:
           assets="$(gh release view "$TAG" --repo "$GH_REPO" --json assets --jq '.assets[].name')"
           grep -Fxq 'AniLumos-TV-ALPHA-signed.apk' <<< "$assets"
           grep -Fxq 'TV-UPDATE.json' <<< "$assets"
-          grep -Fxq 'AniLumos-TV-Simulator.apk' <<< "$assets"
+          if [[ '${{ steps.simulator_verify.outcome }}' == 'success' ]]; then
+            grep -Fxq 'AniLumos-TV-Simulator.apk' <<< "$assets"
+          fi
           echo "TV prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
 
 # Rebuild consolidated glass UI and release guided tour preview.
