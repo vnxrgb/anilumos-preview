@@ -20,7 +20,7 @@ jobs:
     if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[notes-only]')
     name: Test, package and publish Android TV / Fire TV alpha
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 110
     environment: release
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 587de2469592779705a4c10c8f9aa9f33e9991c6 # feature/tv-compat-current
+          ref: d924edeba72be9f21e3d74d63ab5b86481ec9071 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI SIMKL_CLIENT_ID; do
+          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI SIMKL_CLIENT_ID DISCORD_APPLICATION_ID; do
             value="${!name:-}"
             if [[ -z "${value//[[:space:]]/}" ]]; then
               echo "::error::Missing $name in the preview release environment. Refusing to publish TV APK with unavailable login."
@@ -171,6 +171,27 @@ jobs:
           PY
 
 
+      - name: Build separate release-signed phone simulator
+        if: steps.preview_guard.outputs.skip != 'true'
+        run: ./gradlew :app:assembleTvRelease -PtvPhoneSimulator=true --max-workers=2 --no-configuration-cache --console=plain
+
+      - name: Verify phone simulator identity and signature
+        if: steps.preview_guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/tv/release/Anilumos_tv.apk"
+          test -s "$apk"
+          signer="$ANDROID_HOME/build-tools/35.0.1/apksigner"
+          "$signer" verify --verbose "$apk"
+          fingerprint="$("$signer" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          [[ -n "$fingerprint" && "${fingerprint,,}" == "${ANDROID_SIGNING_CERT_SHA256,,}" ]]
+          badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
+          grep -Fq "name='com.anilumos.app.tvsimulator'" <<< "$badging"
+          grep -Fq "application-label:'AniLumos TV Simulator'" <<< "$badging"
+          ! grep -Fq 'application-debuggable' <<< "$badging"
+          cp "$apk" dist/AniLumos-TV-Simulator.apk
+
       - name: Publish permanent experimental TV release
         if: steps.preview_guard.outputs.skip != 'true'
         env:
@@ -186,29 +207,25 @@ jobs:
             exit 0
           fi
           cat > notes.md <<EOF
-          **ANDROID TV / AMAZON FIRE TV ALPHA — RELEASE-SIGNED, EXPERIMENTAL, NOT FOR PHONES**
+          **TV ALPHA — EXPERIMENTAL**
 
-          Source: [vnxrgb/Anilumos@${SOURCE_SHA}](https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA})
-          Branch: 'feature/tv-compat-current'
+          - Mobile-style anime details and player.
+          - Top glass navigation and cinematic Home with Ambient Home.
+          - Ambient Cinema, Afterglow, Journal and Wrapped improvements.
+          - Franchise Watch Order and account configuration fixes.
 
-          Changes:
-          - Reworked TV Journal layout and remote focus.
-          - Restored AniList, MyAnimeList and Simkl build configuration.
-          - Fixed spotlight and navigation contrast in light mode and with custom wallpapers.
-          - Includes earlier TV pairing, player and home improvements.
+          TV APK: Android TV / Fire TV.
+          Simulator APK: separate landscape TV app for Android phones, with a virtual remote.
+          Both are release-signed and built from source ${SOURCE_SHA:0:12}.
+          Earlier debug-signed simulator installations may require uninstalling before switching to the signed simulator. This does not affect the stable mobile app.
 
-          Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
-          Remote navigation, playback, QR pairing and low-end Fire TV performance still need physical testing.
-          Release-signed package: 'com.anilumos.app'. Compatible upgrades require Android to accept this version code and matching signing certificate.
+          Physical-device playback, navigation and account sign-in remain unverified.
 
-          Based on [AniLife](https://github.com/anilifecommunity/android-and-tv).
-          This app uses code from [Morphe](https://morphe.software).
-          See LICENSE and notices for applicable terms.
-          See the source repository's LICENSE and notices.
+          Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           EOF
           # Explicit repository target matters because checkout pulls source from a different repo.
           # Log a specific publishing-permission failure without exposing credentials.
-          if ! gh release create "$TAG" dist/AniLumos-TV-ALPHA-signed.apk dist/TV-UPDATE.json \
+          if ! gh release create "$TAG" dist/AniLumos-TV-ALPHA-signed.apk dist/AniLumos-TV-Simulator.apk dist/TV-UPDATE.json \
             --repo vnxrgb/anilumos-preview \
             --target "$GITHUB_SHA" --prerelease --title "TV / Fire TV ALPHA | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
             echo "::error::TV build and release signature passed, but GitHub denied prerelease creation. Check preview repository Actions token permissions and release policy."
@@ -218,6 +235,7 @@ jobs:
           assets="$(gh release view "$TAG" --repo "$GH_REPO" --json assets --jq '.assets[].name')"
           grep -Fxq 'AniLumos-TV-ALPHA-signed.apk' <<< "$assets"
           grep -Fxq 'TV-UPDATE.json' <<< "$assets"
+          grep -Fxq 'AniLumos-TV-Simulator.apk' <<< "$assets"
           echo "TV prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
 
 # Rebuild consolidated glass UI and release guided tour preview.
