@@ -23,6 +23,15 @@ jobs:
     timeout-minutes: 90
     environment: release
     env:
+      ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
+      MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
+      MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
+      SIMKL_CLIENT_ID: ${{ vars.SIMKL_CLIENT_ID }}
+      DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+      DISCORD_INVITE_URL: ${{ vars.DISCORD_INVITE_URL }}
+      DIAGNOSTICS_UPLOAD_URL: ${{ vars.DIAGNOSTICS_UPLOAD_URL }}
+      OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
+      RIFT_FIREBASE_API_KEY: ${{ secrets.RIFT_FIREBASE_API_KEY }}
       ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
       ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
       ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
@@ -33,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: e8d606b45b6af29eeb25b60fe5c09a7c76b5619a # feature/tv-compat-current
+          ref: 587de2469592779705a4c10c8f9aa9f33e9991c6 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -78,6 +87,23 @@ jobs:
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-read-only: false
+
+      - name: Require TV account sign-in configuration
+        if: steps.preview_guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI SIMKL_CLIENT_ID; do
+            value="${!name:-}"
+            if [[ -z "${value//[[:space:]]/}" ]]; then
+              echo "::error::Missing $name in the preview release environment. Refusing to publish TV APK with unavailable login."
+              exit 1
+            fi
+          done
+          case "$MAL_REDIRECT_URI" in
+            http://localhost/|https://localhost/|anilife://auth/mal) ;;
+            *) echo "::error::Unexpected MAL redirect configuration"; exit 1 ;;
+          esac
 
       - name: Require and restore protected release signing key
         if: steps.preview_guard.outputs.skip != 'true'
@@ -166,11 +192,10 @@ jobs:
           Branch: 'feature/tv-compat-current'
 
           Changes:
-          - TV pairing layout and QR connection handling.
-          - Manual login renderer recovery and keyboard visibility.
-          - Player settings navigation and automatic skip focus.
-          - Anime-specific Journal and batch download selection.
-          - Cinematic spotlight, ranked trending anime and light-mode contrast.
+          - Reworked TV Journal layout and remote focus.
+          - Restored AniList, MyAnimeList and Simkl build configuration.
+          - Fixed spotlight and navigation contrast in light mode and with custom wallpapers.
+          - Includes earlier TV pairing, player and home improvements.
 
           Unit tests, TV lint, APK packaging and release certificate fingerprint verified in this workflow.
           Remote navigation, playback, QR pairing and low-end Fire TV performance still need physical testing.
