@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: bd6bd9b3bab4b9821e1cb842bd28083cd6a74f81 # feature/tv-compat-current
+          ref: 61021bfd8b4035c14f583a45c8d5309230899d69 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -192,7 +192,7 @@ jobs:
           - Fixed light-theme profile and player control contrast.
           - Persistent navigation with distinct active tab and remote focus.
           - High-contrast TV focus cursor that stays visible on light and dark artwork.
-          - Remote-accessible Journal and Scroll to Top shortcuts.
+          - Return to the current navigation tab with a long Up press; reach Journal and Top without extra navigation icons.
           - Improved Light, Dark and AMOLED consistency, account headers and detail artwork contrast.
           - Lightweight TV glass surfaces and reduced ambient rendering overhead.
           - Improved navigation spacing, Watch Order and Home headings.
