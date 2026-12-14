@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: bda8333bd4feca6ae488dbd8c9d0a39b023a01cf # feature/tv-compat-current
+          ref: db5209802fba03eb63669beef072a0306ca96d12 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -214,7 +214,8 @@ jobs:
           **TV ALPHA — EXPERIMENTAL**
 
           - Fixed TV navigation and Settings access.
-          - Refined Home, anime details and Journal layouts.
+          - Redesigned cinematic Home banner with Watch, More Info and cleaner carousel controls.
+          - Refined anime details and Journal layouts.
           - Improved ambient lighting, theme contrast and playback controls.
           - Fixed settings search and remote navigation checks.
 
