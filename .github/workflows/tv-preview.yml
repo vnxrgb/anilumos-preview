@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: e1c08395129fc5f952bf2cc32da573173e6a320c # feature/tv-compat-current
+          ref: bb505a2db21e697aa0da61e696b8308b533d0c17 # feature/tv-compat-current
           persist-credentials: false
 
       - name: Record precise source revision
@@ -191,6 +191,7 @@ jobs:
           - Added QR sign-in in TV Settings and improved QR rendering.
           - Fixed light-theme profile and player control contrast.
           - Persistent navigation with distinct active tab and remote focus.
+          - High-contrast TV focus cursor that stays visible on light and dark artwork.
           - Improved Light, Dark and AMOLED consistency, account headers and detail artwork contrast.
           - Lightweight TV glass surfaces and reduced ambient rendering overhead.
           - Improved navigation spacing, Watch Order and Home headings.
