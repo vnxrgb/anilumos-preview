@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 10f9d5d20cc29b31220ba784ae28758f18ffead3
+          ref: bf9a83f59e306c0fe4f6a2d0864e6757c244a120
           persist-credentials: false
 
       - name: Record precise source revision
@@ -187,7 +187,8 @@ jobs:
           **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
 
           - Home-style rated poster grids for Related and More like this.
-          - Fixed the abrupt spotlight-to-details artwork flash and return transition.
+          - Coordinated navigation and artwork transitions without flashing overlays.
+          - Lumos Orbit returns to its original dot position before revealing results.
           - Corrected split-season labels in Watch Order.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
