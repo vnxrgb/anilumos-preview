@@ -25,6 +25,9 @@ jobs:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
       MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
+      SIMKL_CLIENT_ID: ${{ vars.SIMKL_CLIENT_ID }}
+      DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+      DISCORD_INVITE_URL: ${{ vars.DISCORD_INVITE_URL }}
       ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
       ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
       ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
@@ -45,7 +48,7 @@ jobs:
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "tag=motion-preview-signed-${sha:0:12}-run${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "tag=motion-preview-signed-${sha:0:12}-accounts-run${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
 
       - name: Skip if this source revision already has a signed preview
         id: preview_guard
@@ -55,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="${{ steps.source.outputs.sha }}"
-          prefix="motion-preview-signed-${sha:0:12}-run"
+          prefix="motion-preview-signed-${sha:0:12}-accounts-run"
           if gh release list --repo vnxrgb/anilumos-preview --limit 100 --json tagName \
               | jq -e --arg prefix "$prefix" '[.[] | select(.tagName | startswith($prefix))] | length > 0' >/dev/null; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -69,13 +72,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI; do
+          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI SIMKL_CLIENT_ID DISCORD_APPLICATION_ID; do
             value="${!name:-}"
             if [[ -z "${value//[[:space:]]/}" ]]; then
               echo "::error::Configure preview repository Actions variable $name before publishing a test APK."
               exit 1
             fi
           done
+          if [[ ! "$DISCORD_APPLICATION_ID" =~ ^[0-9]{15,22}$ ]]; then
+            echo "::error::DISCORD_APPLICATION_ID must be the numeric Discord application ID"
+            exit 1
+          fi
           case "$MAL_REDIRECT_URI" in
             http://localhost/|https://localhost/|anilife://auth/mal) ;;
             *) echo "::error::Unexpected MAL redirect URI"; exit 1 ;;
@@ -186,10 +193,10 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
 
-          - Home-style rated poster grids for Related and More like this.
-          - Coordinated navigation and artwork transitions without flashing overlays.
-          - Lumos Orbit returns to its original dot position before revealing results.
-          - Corrected split-season labels in Watch Order.
+          - Dual AniList and MyAnimeList tracking.
+          - Simkl and Discord Rich Presence configuration restored.
+          - Anime and Manga related titles, adaptation links and matching action menus.
+          - Compact player controls and smoother app animations.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
