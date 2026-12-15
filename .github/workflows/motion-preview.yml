@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 2d3ab6715055d08b18f8da0b0c7fa634dd3d5ccf
+          ref: 5cf3ec9b65944f07c210463960faeb38c878b4ba
           persist-credentials: false
 
       - name: Record precise source revision
@@ -161,6 +161,38 @@ jobs:
           cp "$apk" dist/AniLumos-MOBILE-BETA-signed.apk
           (cd dist && sha256sum AniLumos-MOBILE-BETA-signed.apk > SHA256SUMS)
 
+      - name: Require successful source CI before publication
+        if: steps.preview_guard.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            pending=0
+            for run in 49648511687 49648511827 49648511699; do
+              result="$(gh api "repos/vnxrgb/Anilumos/actions/runs/$run")"
+              if [[ "$(jq -r .head_sha <<< "$result")" != "$SOURCE_SHA" ]]; then
+                echo "::error::Source CI revision does not match the preview APK."
+                exit 1
+              fi
+              if [[ "$(jq -r .status <<< "$result")" != completed ]]; then
+                pending=1
+              elif [[ "$(jq -r .conclusion <<< "$result")" != success ]]; then
+                echo "::error::Source CI run $run did not succeed."
+                exit 1
+              fi
+            done
+            if [[ "$pending" == 0 ]]; then
+              echo "All source CI checks succeeded for $SOURCE_SHA." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$attempt" != 30 ]]; then sleep 20; fi
+          done
+          echo "::error::Source CI not yet complete; rerun only after checks succeed."
+          exit 1
+
       - name: Publish permanent experimental mobile release
         if: steps.preview_guard.outputs.skip != 'true'
         env:
@@ -174,10 +206,11 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - Added initial native integrations for AnimeDunya, AnimeNoSub, Pahenime, AniHQ, AnimeSalt and MMani.
-          - Provider catalogue and source-resolution tests added.
-          - Provider reliability fixes and mobile/TV compilation checks.
-          - Live playback and subtitles remain unverified.
+          - Added ten experimental native provider integrations, including four Spanish providers.
+          - Added Hiyori secondary backend for temporary Miruro failures.
+          - Fixed embedded player selection synchronization and improved provider diagnostics.
+          - Added catalogue, source-resolution and API contract regression tests.
+          - Live playback, exact subtitle variants and provider compatibility remain unverified.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
