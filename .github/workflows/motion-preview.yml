@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 9c8055dd6e933ebf48b7575a660505fbacb89db7
+          ref: 64c2c12a6047b3910551461e373c0970acc97fb4
           persist-credentials: false
 
       - name: Record precise source revision
@@ -196,6 +196,7 @@ jobs:
           - Dual AniList and MyAnimeList tracking.
           - Simkl and Discord Rich Presence configuration restored.
           - Experimental anime-title Rich Presence header.
+          - Manga Rich Presence with chapter, page and cover art.
           - Anime and Manga related titles, adaptation links and matching action menus.
           - Compact player controls and smoother app animations.
 
