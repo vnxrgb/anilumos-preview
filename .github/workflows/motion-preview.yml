@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 4ed107741f2523f84a620761c8622f43b5e2aaac
+          ref: cea06fa91fa361d1f1cf75075efa1cb4353c8935
           persist-credentials: false
 
       - name: Record precise source revision
@@ -186,9 +186,9 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
 
-          - Lumos Ignition startup and Lumos Orbit loading.
-          - Smoother navigation, poster transitions and artwork reveals.
-          - Refined ambient, dialog and journal animations.
+          - Home-style rated poster grids for Related and More like this.
+          - Smoother spotlight, details, back navigation and content animations.
+          - Corrected split-season labels in Watch Order.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
