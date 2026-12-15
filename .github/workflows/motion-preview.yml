@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: d3527185cb57642b418ad6de4d1886241e07e086
+          ref: 41b29519c8f6f017903f7e449474ea3115e9cae6
           persist-credentials: false
 
       - name: Record precise source revision
@@ -175,6 +175,8 @@ jobs:
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
           - ReAnime: preserve provider player URLs, improve identity matching and failure handling.
+          - MKissa: bound initialization retries.
+          - Ignore stale player failure callbacks after server switching.
           - Based on mobile stable v2.4.0.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
