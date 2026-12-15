@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 9ea7025a12cad29882ba64578992814ac20a3c80
+          ref: d3527185cb57642b418ad6de4d1886241e07e086
           persist-credentials: false
 
       - name: Record precise source revision
@@ -174,7 +174,7 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - ReAnime: handle player HTTP errors and check alternate listed servers.
+          - ReAnime: preserve provider player URLs, improve identity matching and failure handling.
           - Based on mobile stable v2.4.0.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
