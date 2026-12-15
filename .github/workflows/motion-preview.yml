@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 45e3f4662d1ad32eb70bdd781b0e5779104ef45d
+          ref: 10f9d5d20cc29b31220ba784ae28758f18ffead3
           persist-credentials: false
 
       - name: Record precise source revision
@@ -187,7 +187,7 @@ jobs:
           **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
 
           - Home-style rated poster grids for Related and More like this.
-          - Smoother spotlight, details, back navigation and content animations.
+          - Fixed the abrupt spotlight-to-details artwork flash and return transition.
           - Corrected split-season labels in Watch Order.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
