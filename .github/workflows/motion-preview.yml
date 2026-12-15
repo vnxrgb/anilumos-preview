@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 9ea6689ea70224fb5d5adf13d70598c3dc1fd884
+          ref: 68c8c46d51e4b52ff571bf5a359c28baf494d73a
           persist-credentials: false
 
       - name: Record precise source revision
@@ -172,15 +172,10 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
+          **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - Dual AniList and MyAnimeList tracking.
-          - Simkl and Discord Rich Presence configuration restored.
-          - Experimental anime-title Rich Presence header.
-          - Manga Rich Presence with chapter, page and cover art.
-          - View on AniList and Get AniLumos presence buttons.
-          - Anime and Manga related titles, adaptation links and matching action menus.
-          - Compact player controls and smoother app animations.
+          - Updated ReAnime domain configuration and automatic fallback.
+          - Based on mobile stable v2.4.0.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -199,7 +194,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET MOTION PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET REANIME FIX PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
