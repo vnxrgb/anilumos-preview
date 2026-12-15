@@ -161,35 +161,16 @@ jobs:
           cp "$apk" dist/AniLumos-MOBILE-BETA-signed.apk
           (cd dist && sha256sum AniLumos-MOBILE-BETA-signed.apk > SHA256SUMS)
 
-      # Check release-writing capability before trying to publish an APK.
-      # A token may be read-only even when this workflow asks for contents: write.
-      - name: Verify release publishing permission
-        if: steps.preview_guard.outputs.skip != 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          permission="$(gh api repos/vnxrgb/anilumos-preview/actions/permissions/workflow 2>/dev/null || true)"
-          if [[ -n "$permission" ]]; then
-            echo "Repository workflow permission settings are accessible."
-          fi
-          echo "Release publishing targets vnxrgb/anilumos-preview; only the preview repository receives this APK."
-
       - name: Publish permanent experimental mobile release
         if: steps.preview_guard.outputs.skip != 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
           GH_REPO: vnxrgb/anilumos-preview
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           TAG: ${{ steps.source.outputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; refusing to overwrite tested binaries."
-            exit 0
-          fi
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET ANIMATION PREVIEW — SIGNED**
 
@@ -205,16 +186,38 @@ jobs:
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
           Physical-device testing pending.
           EOF
-          # Checkout uses the source repository, so explicitly target the preview repository.
-          if ! gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
-            --repo vnxrgb/anilumos-preview \
-            --target "$GITHUB_SHA" --prerelease --latest=false --title "MOBILE / TABLET MOTION PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
-            echo "::error::Mobile APK passed signing verification but GitHub denied publishing to the preview repository."
-            exit 1
-          fi
-          echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+          # Use the existing preview release credential when configured.
+          # Retry transient API failures without rebuilding or overwriting APKs.
+          for attempt in 1 2 3; do
+            if gh release view "$TAG" --repo "$GH_REPO" --json assets,isDraft > release.json 2>/dev/null; then
+              if jq -e '.isDraft == false and any(.assets[]; .name == "AniLumos-MOBILE-BETA-signed.apk" and .size > 0)' release.json >/dev/null; then
+                echo "Signed preview already published." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              echo "::error::Release exists without a complete APK; inspect it before retrying."
+              exit 1
+            fi
+            if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
+              --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "MOBILE / TABLET MOTION PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep "$((attempt * 10))"; fi
+          done
+          echo "::error::Preview release authorization failed. Verify the existing RELEASE_TOKEN secret has Contents: write for the preview repository."
+          exit 1
 
-
+      - name: Preserve verified signed APK only if publishing fails
+        if: failure() && steps.preview_guard.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: signed-mobile-preview-recovery
+          path: |
+            dist/AniLumos-MOBILE-BETA-signed.apk
+            dist/SHA256SUMS
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Remove protected signing material
         if: always()
