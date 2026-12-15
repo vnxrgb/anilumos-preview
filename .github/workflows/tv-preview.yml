@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 2496bdd1e0acbafe4f5a4db5b24c4a56bc57dad7 # feature/balanced-motion-polish (includes previous TV base)
+          ref: 9ea6689ea70224fb5d5adf13d70598c3dc1fd884 # feature/balanced-motion-polish (includes previous TV base)
           persist-credentials: false
 
       - name: Record precise source revision
