@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 87897acb785082da114b397e891681f8e8a6f00e
+          ref: 010e064eedbe440f946756f141c9d8978dc4e1ff
           persist-credentials: false
 
       - name: Record precise source revision
@@ -205,7 +205,7 @@ jobs:
 
           - Added Hiyori as a secondary backend alongside Miruro.
           - Retained the stable provider catalogue and existing features.
-          - Added Hiyori contract tests; clean-build playback verification pending.
+          - Added deterministic backend fallback tests; live automatic fallback verification pending.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
