@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 15c5a4aece4ab3e0eefaf19c0375c71b3d26776a
+          ref: 87897acb785082da114b397e891681f8e8a6f00e
           persist-credentials: false
 
       - name: Record precise source revision
@@ -201,13 +201,11 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
+          **ANDROID PHONE / TABLET HIYORI BACKEND PREVIEW — SIGNED**
 
-          - Added single-provider and Hiyori-only test controls.
-          - Added catalogue, source and playback diagnostics with a copyable compatibility report.
-          - Improved playback-health ranking and catalogue refresh handling.
-          - Fixed episode validation, partial catalogue pagination and cache invalidation.
-          - Includes all ten experimental providers; live playback remains unverified.
+          - Added Hiyori as a secondary backend alongside Miruro.
+          - Retained the stable provider catalogue and existing features.
+          - Added Hiyori contract tests; clean-build playback verification pending.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -226,7 +224,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET REANIME FIX PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET HIYORI BACKEND PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
