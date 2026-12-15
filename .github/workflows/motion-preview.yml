@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 41b29519c8f6f017903f7e449474ea3115e9cae6
+          ref: 2d3ab6715055d08b18f8da0b0c7fa634dd3d5ccf
           persist-credentials: false
 
       - name: Record precise source revision
@@ -174,10 +174,10 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - ReAnime: preserve provider player URLs, improve identity matching and failure handling.
-          - MKissa: bound initialization retries.
-          - Ignore stale player failure callbacks after server switching.
-          - Based on mobile stable v2.4.0.
+          - Added initial native integrations for AnimeDunya, AnimeNoSub, Pahenime, AniHQ, AnimeSalt and MMani.
+          - Provider catalogue and source-resolution tests added.
+          - Provider reliability fixes and mobile/TV compilation checks.
+          - Live playback and subtitles remain unverified.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
