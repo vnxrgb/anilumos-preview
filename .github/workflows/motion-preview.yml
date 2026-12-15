@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 5cf3ec9b65944f07c210463960faeb38c878b4ba
+          ref: 79956f37a59a862d0e3ebf07824e926c7602360c
           persist-credentials: false
 
       - name: Record precise source revision
@@ -171,16 +171,13 @@ jobs:
           set -euo pipefail
           for attempt in $(seq 1 30); do
             pending=0
-            for run in 49648511687 49648511827 49648511699; do
-              result="$(gh api "repos/vnxrgb/Anilumos/actions/runs/$run")"
-              if [[ "$(jq -r .head_sha <<< "$result")" != "$SOURCE_SHA" ]]; then
-                echo "::error::Source CI revision does not match the preview APK."
-                exit 1
-              fi
-              if [[ "$(jq -r .status <<< "$result")" != completed ]]; then
+            result="$(gh api "repos/vnxrgb/Anilumos/actions/runs?head_sha=$SOURCE_SHA&per_page=100")"
+            for name in "Android CI" "CodeQL" "Dependency review"; do
+              run="$(jq -c --arg name "$name" --arg sha "$SOURCE_SHA" '[.workflow_runs[] | select(.name == $name and .head_sha == $sha)] | sort_by(.created_at) | last // {}' <<< "$result")"
+              if [[ "$(jq -r .status <<< "$run")" != completed ]]; then
                 pending=1
-              elif [[ "$(jq -r .conclusion <<< "$result")" != success ]]; then
-                echo "::error::Source CI run $run did not succeed."
+              elif [[ "$(jq -r .conclusion <<< "$run")" != success ]]; then
+                echo "::error::Source check $name did not succeed."
                 exit 1
               fi
             done
@@ -206,11 +203,11 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - Added ten experimental native provider integrations, including four Spanish providers.
-          - Added Hiyori secondary backend for temporary Miruro failures.
-          - Fixed embedded player selection synchronization and improved provider diagnostics.
-          - Added catalogue, source-resolution and API contract regression tests.
-          - Live playback, exact subtitle variants and provider compatibility remain unverified.
+          - Added single-provider and Hiyori-only test controls.
+          - Added catalogue, source and playback diagnostics with a copyable compatibility report.
+          - Improved playback-health ranking and catalogue refresh handling.
+          - Fixed episode validation, partial catalogue pagination and cache invalidation.
+          - Includes all ten experimental providers; live playback remains unverified.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
