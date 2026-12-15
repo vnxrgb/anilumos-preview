@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 68c8c46d51e4b52ff571bf5a359c28baf494d73a
+          ref: 6f8e9a1f4ae941aec9929744585858f34b574b54
           persist-credentials: false
 
       - name: Record precise source revision
@@ -174,7 +174,7 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID PHONE / TABLET REANIME FIX PREVIEW — SIGNED**
 
-          - Updated ReAnime domain configuration and automatic fallback.
+          - Updated ReAnime domains and fixed fallback timeout handling.
           - Based on mobile stable v2.4.0.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
