@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 9c381d8d8225a19859290815df517a9ffb6309ae
+          ref: c6b35f9068e1d58fad984f99650fb96e8958242f
           persist-credentials: false
 
       - name: Record precise source revision
@@ -201,13 +201,15 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID PHONE / TABLET READER AND EXPERIENCE PREVIEW — SIGNED**
+          **ANDROID PHONE / TABLET / FOLDABLE BOOK MODE PREVIEW — SIGNED**
 
-          - Improved manga reader direction, chapter navigation and preloading.
-          - Updated anime-to-manga links, download handling and tablet reader layout.
-          - Improved library display selection, tracking and navigation stability.
-          - Fixed subtitle translation compilation and library preference backups.
-          - Translation features and device behavior still require tester validation.
+          - Added adaptive Book Mode and hinge-aware spreads for foldables.
+          - Added experimental Page Curl, Slide and Instant reader transitions.
+          - Improved double-page alignment and backward chapter navigation.
+          - Improved anime-to-manga source links and both translation dialogs, including mobile-data opt-in, language selection and actionable errors.
+          - Added player-control recovery for native and embedded playback.
+          - Retained previously tested download, tracking and tablet improvements.
+          - Foldable layout, animation smoothness, translation and provider-specific controls require device testing.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -226,7 +228,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET READER AND EXPERIENCE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET BOOK MODE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
