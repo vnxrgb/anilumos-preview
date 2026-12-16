@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: a0d06e1b4173345a63a3bbdcb17ebad3a372708e
+          ref: df20b89c12ac6565fa8430a4cc41cc15d04cbeb1
           persist-credentials: false
 
       - name: Record precise source revision
@@ -208,6 +208,7 @@ jobs:
           - Bound paged artwork and single-page curl shadows to actual image dimensions.
           - Added curved, two-sided textured Book Mode sheet turning with corner-aware shading.
           - Moved required Google Translate attribution away from the centre of the video.
+          - Fixed incomplete manga Details pages opened from Continue Reading and saved lists.
           - Improved subtitle translation with sentence grouping, timing-preserving reconstruction and offline language identification.
           - Reduced the playback translation attribution badge while retaining the full official artwork.
           - Added the animated Resonance AniLumos logo to Discord watching and reading presence, with static fallback.
