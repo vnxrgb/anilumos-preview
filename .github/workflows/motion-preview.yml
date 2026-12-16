@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 77820e6f57da66386c64c3853a1c5d4fe901837d
+          ref: 1165487bb989e7ce46a4a058f8ae1962cbdf85a9
           persist-credentials: false
 
       - name: Record precise source revision
@@ -213,6 +213,9 @@ jobs:
           - Presented the tablet franchise guide in AniLumos' centered rounded glass dialog, using existing theme and popup styling.
           - Reused mobile optical glass navigation and neutral selection styling for the floating tablet rail.
           - Refined tablet spotlight artwork framing, continue cards and related poster sizes and alignment.
+          - Fixed landscape navigation rail collapsing under display cutout insets; refined capsule rim and elevation.
+          - Reworked tablet spotlight to fill the available hero area, adjusted carousel sizing and aligned Discover filters and larger portrait cards.
+          - Corrected the synopsis query compilation error from the previous preview.
           - Refined My List sorting and deduplicated linked catalogue entries.
           - Retained the existing mobile design and reader features.
 
