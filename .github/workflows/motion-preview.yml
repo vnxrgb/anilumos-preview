@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 010e064eedbe440f946756f141c9d8978dc4e1ff
+          ref: 9c381d8d8225a19859290815df517a9ffb6309ae
           persist-credentials: false
 
       - name: Record precise source revision
@@ -201,11 +201,13 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID PHONE / TABLET HIYORI BACKEND PREVIEW — SIGNED**
+          **ANDROID PHONE / TABLET READER AND EXPERIENCE PREVIEW — SIGNED**
 
-          - Added Hiyori as a secondary backend alongside Miruro.
-          - Retained the stable provider catalogue and existing features.
-          - Added deterministic backend fallback tests; live automatic fallback verification pending.
+          - Improved manga reader direction, chapter navigation and preloading.
+          - Updated anime-to-manga links, download handling and tablet reader layout.
+          - Improved library display selection, tracking and navigation stability.
+          - Fixed subtitle translation compilation and library preference backups.
+          - Translation features and device behavior still require tester validation.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -224,7 +226,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET HIYORI BACKEND PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET READER AND EXPERIENCE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
