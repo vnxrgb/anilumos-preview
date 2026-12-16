@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: preview-motion-signed-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   mobile:
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 417d256ce09792e6dc92f87c1e6905eb18fc971c
+          ref: 56cc9a32bb94339109ca76e0b25d256af85d22f4
           persist-credentials: false
 
       - name: Record precise source revision
@@ -209,7 +209,9 @@ jobs:
           - Improved translation dialogs and failure diagnostics.
           - Reorganized compact player controls to keep utility actions accessible.
           - Retained bundled OCR models and existing Book Mode layout.
-          - Independent double-page sheet turning and real-device validation remain outstanding.
+          - Added independent left/right book sheets with spine-anchored perspective turns and actual reverse-side pages.
+          - Pinned PageCurl source to avoid Maven download rate limiting.
+          - Physical foldable, translation and playback testing remain necessary.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
