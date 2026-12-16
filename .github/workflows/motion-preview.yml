@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 7b56f5a9a923a85e461a52ac7b75b25b8288620e
+          ref: 92c0990118dcf287fa997d4bb54427caedebd9ec
           persist-credentials: false
 
       - name: Record precise source revision
@@ -203,14 +203,12 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID READER AND TRANSLATION FIX PREVIEW — SIGNED**
 
-          - Replaced the experimental curl with the Compose PageCurl library.
-          - Simplified reader settings while preserving advanced options.
-          - Restored standard ML Kit initialization and improved OCR bitmap handling.
-          - Improved translation dialogs and failure diagnostics.
-          - Reorganized compact player controls to keep utility actions accessible.
-          - Retained bundled OCR models and existing Book Mode layout.
-          - Added independent left/right book sheets with spine-anchored perspective turns and actual reverse-side pages.
-          - Pinned PageCurl source to avoid Maven download rate limiting.
+          - Keep manga pages loaded during curl and prefetch adjacent spreads.
+          - Improve pinch zoom and page-turn gesture separation.
+          - Align independent Book Mode sheets to a shared spine and smooth ambient transitions.
+          - Restore Bun and embedded player captions, settings and fullscreen controls.
+          - Correct Google Translate attribution visibility and subtitle language detection.
+          - Retain all prior reader, translation and download functionality.
           - Physical foldable, translation and playback testing remain necessary.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
@@ -230,7 +228,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET READER FIX PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET READER POLISH PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
