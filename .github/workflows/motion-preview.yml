@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 53ae2520762e3824daca127ff69c7c20f9bad5df
+          ref: 77820e6f57da66386c64c3853a1c5d4fe901837d
           persist-credentials: false
 
       - name: Record precise source revision
@@ -205,6 +205,7 @@ jobs:
 
           - Unified landscape Discover using the manga layout: shared header, poster, metadata, buttons and glass treatment.
           - Unified portrait Discover using the anime swipe-card layout, with no redundant manga action buttons.
+          - Fetch and cache missing anime Discover synopses for mood, personal-list and taste recommendations in both orientations.
           - Added split-pane manga publication calendar and centered anime schedule.
           - Improved anime and manga detail layouts.
           - Compact reader controls on wide tablets.
