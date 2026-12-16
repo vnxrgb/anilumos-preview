@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 1165487bb989e7ce46a4a058f8ae1962cbdf85a9
+          ref: beed41b81b5576c47a14a37cb4974e262ebb0cd6
           persist-credentials: false
 
       - name: Record precise source revision
@@ -216,6 +216,9 @@ jobs:
           - Fixed landscape navigation rail collapsing under display cutout insets; refined capsule rim and elevation.
           - Reworked tablet spotlight to fill the available hero area, adjusted carousel sizing and aligned Discover filters and larger portrait cards.
           - Corrected the synopsis query compilation error from the previous preview.
+          - Tablet portrait now uses the mobile floating bottom glass navigation; landscape retains the vertical glass rail.
+          - Extended Home artwork and detail ambient backgrounds behind the landscape rail, removing the separate canvas gutter on artwork pages.
+          - Aligned the Home wordmark with the mobile-style top-left header and preserved content clearance.
           - Refined My List sorting and deduplicated linked catalogue entries.
           - Retained the existing mobile design and reader features.
 
