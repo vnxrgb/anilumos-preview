@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: bb3a798b871126d6eb90cb8cca6eafe2b4872aed
+          ref: bb0c6f0bf6f90742169e5c43b8943ac286b268ea
           persist-credentials: false
 
       - name: Record precise source revision
@@ -208,6 +208,7 @@ jobs:
           - Bound paged artwork and single-page curl shadows to actual image dimensions.
           - Added curved, two-sided textured Book Mode sheet turning with corner-aware shading.
           - Moved required Google Translate attribution away from the centre of the video.
+          - Adapted manga details, reader controls, translation previews and Browse filters for tablets.
           - Fixed anime Browse studio filtering with smaller paginated AniList requests.
           - Fixed incomplete manga Details pages opened from Continue Reading and saved lists.
           - Improved subtitle translation with sentence grouping, timing-preserving reconstruction and offline language identification.
