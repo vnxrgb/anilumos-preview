@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 8fc53f03c09fb4a8b17efdedf2ce9246478159ac
+          ref: 6adfd17d9e02f2f32b7f8918966cd8491f72e913
           persist-credentials: false
 
       - name: Record precise source revision
@@ -203,7 +203,8 @@ jobs:
           cat > notes.md <<EOF
           **TABLET UI POLISH — SIGNED MOBILE PREVIEW**
 
-          - Refined anime and manga Discover layouts.
+          - Unified landscape Discover using the manga layout: shared header, poster, metadata, buttons and glass treatment.
+          - Unified portrait Discover using the anime swipe-card layout, with no redundant manga action buttons.
           - Added split-pane manga publication calendar and centered anime schedule.
           - Improved anime and manga detail layouts.
           - Compact reader controls and franchise watch order on wide tablets.
