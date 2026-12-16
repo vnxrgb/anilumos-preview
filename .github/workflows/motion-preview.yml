@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: 92c0990118dcf287fa997d4bb54427caedebd9ec
+          ref: c44f8d7638b68d9e3c532596062bb2078ebe9826
           persist-credentials: false
 
       - name: Record precise source revision
@@ -203,12 +203,12 @@ jobs:
           cat > notes.md <<EOF
           **ANDROID READER AND TRANSLATION FIX PREVIEW — SIGNED**
 
-          - Keep manga pages loaded during curl and prefetch adjacent spreads.
-          - Improve pinch zoom and page-turn gesture separation.
-          - Align independent Book Mode sheets to a shared spine and smooth ambient transitions.
-          - Restore Bun and embedded player captions, settings and fullscreen controls.
-          - Correct Google Translate attribution visibility and subtitle language detection.
-          - Retain all prior reader, translation and download functionality.
+          - Refreshed reader settings with grouped app-theme controls and an adaptive tablet layout.
+          - Refreshed translation dialogs and bookmarks for Light, Dark and AMOLED.
+          - Bound paged artwork and single-page curl shadows to actual image dimensions.
+          - Added curved, two-sided textured Book Mode sheet turning with corner-aware shading.
+          - Moved required Google Translate attribution away from the centre of the video.
+          - Preserved Webtoon and the previous tested reader and playback fixes.
           - Physical foldable, translation and playback testing remain necessary.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
@@ -228,7 +228,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET READER POLISH PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET READER REFRESH PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
