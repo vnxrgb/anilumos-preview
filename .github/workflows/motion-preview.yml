@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: c6b35f9068e1d58fad984f99650fb96e8958242f
+          ref: 417d256ce09792e6dc92f87c1e6905eb18fc971c
           persist-credentials: false
 
       - name: Record precise source revision
@@ -201,15 +201,15 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID PHONE / TABLET / FOLDABLE BOOK MODE PREVIEW — SIGNED**
+          **ANDROID READER AND TRANSLATION FIX PREVIEW — SIGNED**
 
-          - Added adaptive Book Mode and hinge-aware spreads for foldables.
-          - Added experimental Page Curl, Slide and Instant reader transitions.
-          - Improved double-page alignment and backward chapter navigation.
-          - Improved anime-to-manga source links and both translation dialogs, including mobile-data opt-in, language selection and actionable errors.
-          - Added player-control recovery for native and embedded playback.
-          - Retained previously tested download, tracking and tablet improvements.
-          - Foldable layout, animation smoothness, translation and provider-specific controls require device testing.
+          - Replaced the experimental curl with the Compose PageCurl library.
+          - Simplified reader settings while preserving advanced options.
+          - Restored standard ML Kit initialization and improved OCR bitmap handling.
+          - Improved translation dialogs and failure diagnostics.
+          - Reorganized compact player controls to keep utility actions accessible.
+          - Retained bundled OCR models and existing Book Mode layout.
+          - Independent double-page sheet turning and real-device validation remain outstanding.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -228,7 +228,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET BOOK MODE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET READER FIX PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
