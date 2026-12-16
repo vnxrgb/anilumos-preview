@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: cf59a34ab2693b79794a5cd95c6b3e42bcf53531
+          ref: 8fc53f03c09fb4a8b17efdedf2ce9246478159ac
           persist-credentials: false
 
       - name: Record precise source revision
@@ -201,23 +201,14 @@ jobs:
         run: |
           set -euo pipefail
           cat > notes.md <<EOF
-          **ANDROID READER AND TRANSLATION FIX PREVIEW — SIGNED**
+          **TABLET UI POLISH — SIGNED MOBILE PREVIEW**
 
-          - Refreshed reader settings with grouped app-theme controls and an adaptive tablet layout.
-          - Refreshed translation dialogs and bookmarks for Light, Dark and AMOLED.
-          - Bound paged artwork and single-page curl shadows to actual image dimensions.
-          - Added curved, two-sided textured Book Mode sheet turning with corner-aware shading.
-          - Moved required Google Translate attribution away from the centre of the video.
-          - Expanded tablet layouts for anime playback, Details, Settings, Downloads, Schedule, Notifications, Profile and Journal.
-          - Refined tablet dialogs, playback controls and rotation; reduced costly reader blur on low-memory tablets.
-          - Adapted manga details, reader controls, translation previews and Browse filters for tablets.
-          - Fixed anime Browse studio filtering with smaller paginated AniList requests.
-          - Fixed incomplete manga Details pages opened from Continue Reading and saved lists.
-          - Improved subtitle translation with sentence grouping, timing-preserving reconstruction and offline language identification.
-          - Reduced the playback translation attribution badge while retaining the full official artwork.
-          - Added the animated Resonance AniLumos logo to Discord watching and reading presence, with static fallback.
-          - Preserved Webtoon and the previous tested reader and playback fixes.
-          - Physical foldable, translation and playback testing remain necessary.
+          - Refined anime and manga Discover layouts.
+          - Added split-pane manga publication calendar and centered anime schedule.
+          - Improved anime and manga detail layouts.
+          - Compact reader controls and franchise watch order on wide tablets.
+          - Refined My List sorting and deduplicated linked catalogue entries.
+          - Retained the existing mobile design and reader features.
 
           Based on AniLife. Uses code from Morphe. See LICENSE and notices.
           Source: https://github.com/vnxrgb/Anilumos/commit/${SOURCE_SHA}
@@ -236,7 +227,7 @@ jobs:
             fi
             if gh release create "$TAG" dist/AniLumos-MOBILE-BETA-signed.apk \
               --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "MOBILE / TABLET READER REFRESH PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
+              --title "MOBILE / TABLET UI POLISH PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md; then
               echo "Mobile prerelease: https://github.com/$GH_REPO/releases/tag/$TAG" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
