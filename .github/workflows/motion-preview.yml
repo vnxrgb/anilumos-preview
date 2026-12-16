@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: df20b89c12ac6565fa8430a4cc41cc15d04cbeb1
+          ref: 8e6cad5a1bc9ce2f018850f82e29a824bde11c48
           persist-credentials: false
 
       - name: Record precise source revision
