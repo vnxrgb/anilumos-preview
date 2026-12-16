@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: c076404c271a26770a797d1dc6fdda208adc843e
+          ref: 53ae2520762e3824daca127ff69c7c20f9bad5df
           persist-credentials: false
 
       - name: Record precise source revision
@@ -210,6 +210,8 @@ jobs:
           - Compact reader controls on wide tablets.
           - Redesigned landscape franchise watch order with a compact overview, progress and dedicated scrolling watch list.
           - Presented the tablet franchise guide in AniLumos' centered rounded glass dialog, using existing theme and popup styling.
+          - Reused mobile optical glass navigation and neutral selection styling for the floating tablet rail.
+          - Refined tablet spotlight artwork framing, continue cards and related poster sizes and alignment.
           - Refined My List sorting and deduplicated linked catalogue entries.
           - Retained the existing mobile design and reader features.
 
