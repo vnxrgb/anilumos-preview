@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: vnxrgb/Anilumos
-          ref: dc681600bdaff0f37bcc5a5656f642e74c3aab54
+          ref: 5714772f8ab67865e5bc02a3ab2010e226a1fc49
           persist-credentials: false
 
       - name: Record precise source revision
@@ -222,6 +222,7 @@ jobs:
           - Enlarged tablet navigation icons, labels, rail and bottom dock, with updated content clearance.
           - Extended anime details artwork behind the landscape rail and retained accessible detail headers.
           - Fixed phone fullscreen orientation ownership in streaming and offline playback; preserved tablet and TV policies.
+          - Added reversible 300ms fullscreen player expansion with detail-pane fading, native rotation and reduced-motion support.
           - Restored collapse-on-scroll and expansion for tablet portrait navigation across browsing and details screens.
           - Refined tablet glass blur, refraction and clipping.
           - Centered manga metadata cards to match anime details.
