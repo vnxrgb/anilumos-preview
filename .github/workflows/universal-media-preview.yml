@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: fca49e953fa1d87c9e3a2f05c0e9b27ab1c7b045
+          ref: c22684eea8e99e166f00428f5b8fb4d4cdfd9138
           persist-credentials: false
 
       - name: Record exact source
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "fca49e953fa1d87c9e3a2f05c0e9b27ab1c7b045"
+          test "$sha" = "c22684eea8e99e166f00428f5b8fb4d4cdfd9138"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
