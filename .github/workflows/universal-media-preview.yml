@@ -1,0 +1,177 @@
+name: Publish universal media signed preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/universal-media-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: universal-media-signed-preview
+  cancel-in-progress: false
+
+jobs:
+  signed-preview:
+    name: Test and sign (${{ matrix.form }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - form: mobile
+            variant: Mobile
+            input: Anilumos.apk
+            asset: AniLumos-UNIVERSAL-MOBILE-signed.apk
+          - form: tv
+            variant: Tv
+            input: Anilumos_tv.apk
+            asset: AniLumos-UNIVERSAL-TV-signed.apk
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8
+      ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
+      MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
+      MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
+      SIMKL_CLIENT_ID: ${{ vars.SIMKL_CLIENT_ID }}
+      DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+      DISCORD_INVITE_URL: ${{ vars.DISCORD_INVITE_URL }}
+      DIAGNOSTICS_UPLOAD_URL: ${{ vars.DIAGNOSTICS_UPLOAD_URL }}
+      OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
+      RIFT_FIREBASE_API_KEY: ${{ secrets.RIFT_FIREBASE_API_KEY }}
+      UNIVERSAL_TMDB_PROXY: ${{ vars.UNIVERSAL_TMDB_PROXY }}
+      UNIVERSAL_STREAM_ENDPOINT: ${{ vars.UNIVERSAL_STREAM_ENDPOINT }}
+      UNIVERSAL_MEDIA_HOSTS: ${{ vars.UNIVERSAL_MEDIA_HOSTS }}
+      FORM: ${{ matrix.form }}
+      VARIANT: ${{ matrix.variant }}
+      INPUT_APK: ${{ matrix.input }}
+      ASSET: ${{ matrix.asset }}
+    steps:
+      - name: Check out pinned universal-media revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: vnxrgb/Anilumos
+          ref: fca49e953fa1d87c9e3a2f05c0e9b27ab1c7b045
+          persist-credentials: false
+
+      - name: Record exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          test "$sha" = "fca49e953fa1d87c9e3a2f05c0e9b27ab1c7b045"
+          echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
+          echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: false
+
+      - name: Restore protected signing material
+        shell: bash
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_SIGNING_KEYSTORE_BASE64 ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_PASSWORD ANDROID_SIGNING_KEY_ALIAS; do
+            test -n "${!name:-}" || { echo "::error::Missing protected signing configuration: $name"; exit 1; }
+          done
+          mkdir -p .release
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > .release/anilumos-release.jks
+          chmod 600 .release/anilumos-release.jks
+          {
+            printf 'storeFile=.release/anilumos-release.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_SIGNING_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_SIGNING_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_SIGNING_KEY_PASSWORD"
+          } > keystore.properties
+          chmod 600 keystore.properties
+
+      - name: Test, lint and build isolated release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew ":app:test${VARIANT}DebugUnitTest" ":app:lint${VARIANT}Debug" ":app:assemble${VARIANT}Release" \
+            -PuniversalMediaPreview=true --max-workers=2 --no-configuration-cache --console=plain
+
+      - name: Verify universal APK and pinned signature
+        shell: bash
+        env:
+          ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/$FORM/release/$INPUT_APK"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose "$apk"
+          fingerprint="$("$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test -n "$ANDROID_SIGNING_CERT_SHA256"
+          test "${fingerprint,,}" = "${ANDROID_SIGNING_CERT_SHA256,,}"
+          badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
+          grep -Fq "name='com.anilumos.app.universalpreview'" <<< "$badging"
+          manifest="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump xmltree "$apk" AndroidManifest.xml)"
+          if [[ "$FORM" == tv ]]; then
+            grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"
+          elif grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"; then
+            echo "::error::Mobile APK unexpectedly has TV launcher"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" "dist/$ASSET"
+          (cd dist && sha256sum "$ASSET" > SHA256SUMS)
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: rm -f .release/anilumos-release.jks keystore.properties
+
+      - name: Publish isolated signed prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: vnxrgb/anilumos-preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="universal-$FORM-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
+          cat > notes.md <<EOF
+          Experimental movie and TV series preview for $FORM.
+
+          - Movie/series discovery and exact IMDb-to-TMDB lookup.
+          - Built-in hosted players with native-first source selection.
+          - Local viewing history, resume, My List and native ambient sampling.
+          - Separately installable package; stable AniLumos is unaffected.
+
+          Unit tests and lint passed for this APK. Live provider availability and device playback require testing. No guarantee that every title is available.
+
+          Based on AniLife. Uses code from Morphe. See LICENSE and notices.
+          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
+          EOF
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
+          else
+            gh release create "$tag" "dist/$ASSET" --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "UNIVERSAL MEDIA $FORM PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
+          fi
+          echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve verified APK if publishing fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: universal-signed-${{ matrix.form }}-recovery
+          path: dist/*.apk
+          if-no-files-found: ignore
+          retention-days: 3
