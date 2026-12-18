@@ -30,7 +30,6 @@ jobs:
             input: Anilumos_tv.apk
             asset: AniLumos-UNIVERSAL-TV-signed.apk
     env:
-      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dfile.encoding=UTF-8
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
       MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
@@ -101,12 +100,21 @@ jobs:
           } > keystore.properties
           chmod 600 keystore.properties
 
-      - name: Test, lint and build isolated release APK
+      - name: Run preview unit tests and lint
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew ":app:test${VARIANT}DebugUnitTest" ":app:lint${VARIANT}Debug" ":app:assemble${VARIANT}Release" \
-            -PuniversalMediaPreview=true --max-workers=2 --no-configuration-cache --console=plain
+          ./gradlew ":app:test${VARIANT}DebugUnitTest" ":app:lint${VARIANT}Debug" \
+            -PuniversalMediaPreview=true --max-workers=1 --no-configuration-cache --console=plain
+          # End the debug build daemons before starting the release build.
+          ./gradlew --stop
+
+      - name: Assemble isolated signed release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew ":app:assemble${VARIANT}Release" \
+            -PuniversalMediaPreview=true --max-workers=1 --no-configuration-cache --console=plain
 
       - name: Verify universal APK and pinned signature
         shell: bash
