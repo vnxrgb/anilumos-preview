@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: da5b732b2d38d62170641e7c89cd89442fcb3cbb
+          ref: 2039405a3ec1cdcb397c0b333561b3a984222946
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "da5b732b2d38d62170641e7c89cd89442fcb3cbb"
+          test "$sha" = "2039405a3ec1cdcb397c0b333561b3a984222946"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -171,6 +171,7 @@ jobs:
           - Host-only, selected participant, or everyone playback permissions with instant reclaim and automatic reclaim on disconnect.
           - Host-validated play/pause, seeking, speed, skip and episode requests; activity appears only in chat history, never floating comments.
           - Watch Together lobby and room options now use shared AniLumos glass sheet, setting rows, and choice controls in the dock.
+          - Smooth ambient headers on anime and manga Home/Browse; compact join approval and no Journal overlay while the watch party panel is open.
           - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
           - TV and offline players are unchanged.
           - Includes the prior ambient preview changes.
