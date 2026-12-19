@@ -6,6 +6,7 @@ import json
 import os
 import secrets
 import statistics
+import sys
 import time
 import uuid
 from contextlib import AsyncExitStack
@@ -68,7 +69,10 @@ async def until(ws, matcher, timeout=TIMEOUT):
         if obj[0] == "CLOSED":
             return ("closed", str(obj[2:])[:140])
         if obj[0] == "AUTH":
-            return ("auth-required", None)
+            # AniLumos does not answer NIP-42 challenges. A challenge alone does not mean
+            # anonymous reads or writes are prohibited; wait for CLOSED/OK/EVENT instead.
+            print("Relay issued AUTH challenge; continuing anonymously", flush=True)
+            continue
         if obj[0] == "NOTICE":
             # Not necessarily fatal, so continue and allow the relay to send OK or EVENT.
             continue
@@ -150,7 +154,10 @@ async def probe(host):
     return result
 
 async def main():
-    results=await asyncio.gather(*(probe(h) for h in RELAYS))
+    selected=sys.argv[1:] or RELAYS
+    if not set(selected) <= set(RELAYS):
+        raise ValueError("Unknown relay")
+    results=await asyncio.gather(*(probe(h) for h in selected))
     lines=["| Relay | Accepted | Delivered | Median delivery | Result |","|---|---:|---:|---:|---|"]
     for r in results:
         frames=r["frames"]

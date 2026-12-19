@@ -21,4 +21,4 @@ jobs:
           python3 -m venv .relay-venv
           .relay-venv/bin/pip install 'coincurve==21.0.0' 'websockets==15.0.1' 'cryptography==46.0.3'
       - name: Probe public relays
-        run: .relay-venv/bin/python -u diagnostics/probe_watch_together_relays.py
+        run: .relay-venv/bin/python -u diagnostics/probe_watch_together_relays.py offchain.pub
