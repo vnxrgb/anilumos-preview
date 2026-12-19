@@ -1,0 +1,193 @@
+name: Publish experimental Watch Together signed preview
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/watch-together-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: watch-together-signed-preview
+  cancel-in-progress: false
+
+jobs:
+  signed-preview:
+    name: Test and sign (${{ matrix.form }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    environment: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - form: mobile
+            variant: Mobile
+            input: Anilumos.apk
+            asset: AniLumos-MOBILE-BETA-signed.apk
+            version_code: 28
+    env:
+      ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
+      MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
+      MAL_REDIRECT_URI: ${{ vars.MAL_REDIRECT_URI }}
+      SIMKL_CLIENT_ID: ${{ vars.SIMKL_CLIENT_ID }}
+      DISCORD_APPLICATION_ID: ${{ vars.DISCORD_APPLICATION_ID }}
+      DISCORD_INVITE_URL: ${{ vars.DISCORD_INVITE_URL }}
+      DIAGNOSTICS_UPLOAD_URL: ${{ vars.DIAGNOSTICS_UPLOAD_URL }}
+      OPEN_SUBTITLES_API_KEY: ${{ secrets.OPEN_SUBTITLES_API_KEY }}
+      RIFT_FIREBASE_API_KEY: ${{ secrets.RIFT_FIREBASE_API_KEY }}
+      KARTOONS_ACCOUNT_TOKENS: ${{ secrets.KARTOONS_ACCOUNT_TOKENS }}
+      KARTOONS_TOKENS_MIRROR_URL: ${{ vars.KARTOONS_TOKENS_MIRROR_URL }}
+      FORM: ${{ matrix.form }}
+      VARIANT: ${{ matrix.variant }}
+      INPUT_APK: ${{ matrix.input }}
+      ASSET: ${{ matrix.asset }}
+      VERSION_CODE: ${{ matrix.version_code }}
+    steps:
+      - name: Check out pinned Watch Together revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: vnxrgb/Anilumos
+          ref: 889a9a871d50dbd8be60b43472c836e827ad291c
+          persist-credentials: false
+
+      - name: Record exact source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          test "$sha" = "889a9a871d50dbd8be60b43472c836e827ad291c"
+          echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
+          echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Require configured account integrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ANILIST_CLIENT_ID MAL_CLIENT_ID MAL_REDIRECT_URI; do
+            test -n "${!name:-}" || { echo "::error::Missing configuration: $name"; exit 1; }
+          done
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          cache-read-only: false
+
+      - name: Restore protected signing material
+        shell: bash
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ vars.ANDROID_SIGNING_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          for name in ANDROID_SIGNING_KEYSTORE_BASE64 ANDROID_SIGNING_STORE_PASSWORD ANDROID_SIGNING_KEY_PASSWORD ANDROID_SIGNING_KEY_ALIAS; do
+            test -n "${!name:-}" || { echo "::error::Missing protected signing configuration: $name"; exit 1; }
+          done
+          mkdir -p .release
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > .release/anilumos-release.jks
+          chmod 600 .release/anilumos-release.jks
+          {
+            printf 'storeFile=.release/anilumos-release.jks\n'
+            printf 'storePassword=%s\n' "$ANDROID_SIGNING_STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_SIGNING_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_SIGNING_KEY_PASSWORD"
+          } > keystore.properties
+          chmod 600 keystore.properties
+
+      - name: Run preview unit tests and lint
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew ":app:test${VARIANT}DebugUnitTest" ":app:lint${VARIANT}Debug" \
+            --max-workers=1 --no-configuration-cache --console=plain
+          # End the debug build daemons before starting the release build.
+          ./gradlew --stop
+
+      - name: Assemble release-signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew ":app:assemble${VARIANT}Release" \
+            --max-workers=1 --no-configuration-cache --console=plain
+
+      - name: Verify universal APK and pinned signature
+        shell: bash
+        env:
+          ANDROID_SIGNING_CERT_SHA256: ${{ vars.ANDROID_SIGNING_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/$FORM/release/$INPUT_APK"
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/35.0.1/zipalign" -c -P 16 4 "$apk"
+          fingerprint="$("$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test -n "$ANDROID_SIGNING_CERT_SHA256"
+          test "${fingerprint,,}" = "${ANDROID_SIGNING_CERT_SHA256,,}"
+          badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
+          grep -Fq "name='com.anilumos.app'" <<< "$badging"
+          grep -Fq "versionCode='$VERSION_CODE'" <<< "$badging"
+          manifest="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump xmltree "$apk" AndroidManifest.xml)"
+          if [[ "$FORM" == tv ]]; then
+            grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"
+          elif grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"; then
+            echo "::error::Mobile APK unexpectedly has TV launcher"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" "dist/$ASSET"
+          (cd dist && sha256sum "$ASSET" > SHA256SUMS)
+
+      - name: Remove signing material
+        if: always()
+        shell: bash
+        run: rm -f .release/anilumos-release.jks keystore.properties
+
+      - name: Publish signed Watch Together prerelease
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          GH_REPO: vnxrgb/anilumos-preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
+          cat > notes.md <<EOF
+          Experimental anime-only Watch Together preview for mobile and tablet.
+
+          - Private encrypted rooms, code invites and in-player text chat.
+          - Host-driven play/pause, seeking, playback speed and episode synchronization.
+          - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
+          - TV and offline players are unchanged.
+          - Includes the prior ambient preview changes.
+
+          Unit tests, lint, package identity and release signature checked by this workflow. Two-device live testing is still required.
+
+          Based on AniLife. Uses code from Morphe and adapted InterTune transport. See LICENSE, source notices and docs/features/WATCH_TOGETHER.md.
+          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
+          EOF
+          if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
+          else
+            gh release create "$tag" "dist/$ASSET" --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "WATCH TOGETHER MOBILE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
+          fi
+          echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Preserve verified APK if publishing fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: watch-together-signed-${{ matrix.form }}-recovery
+          path: dist/*.apk
+          if-no-files-found: ignore
+          retention-days: 3
