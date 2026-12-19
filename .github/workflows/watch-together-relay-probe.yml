@@ -1,0 +1,24 @@
+name: Watch Together relay compatibility probe
+on:
+  push:
+    branches: [diagnostics/watch-together-relays]
+    paths:
+      - '.github/workflows/watch-together-relay-probe.yml'
+      - 'diagnostics/probe_watch_together_relays.py'
+permissions:
+  contents: read
+jobs:
+  verify-relays:
+    name: Test exact encrypted Watch Together events
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install test dependencies
+        run: |
+          python3 -m venv .relay-venv
+          .relay-venv/bin/pip install 'coincurve==21.0.0' 'websockets==15.0.1' 'cryptography==46.0.3'
+      - name: Probe public relays
+        run: .relay-venv/bin/python -u diagnostics/probe_watch_together_relays.py
