@@ -26,6 +26,11 @@ jobs:
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
             version_code: 28
+          - form: tv
+            variant: Tv
+            input: Anilumos_tv.apk
+            asset: AniLumos-TV-BETA-signed.apk
+            version_code: 29
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -48,7 +53,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: c1b976fca8098705be3f1aa4b54cca4327ed316f
+          ref: 55ad6d31de9273a690c2b1ecb7ce2c8db55fee7b
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "c1b976fca8098705be3f1aa4b54cca4327ed316f"
+          test "$sha" = "55ad6d31de9273a690c2b1ecb7ce2c8db55fee7b"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -153,7 +158,7 @@ jobs:
         shell: bash
         run: rm -f .release/anilumos-release.jks keystore.properties
 
-      - name: Preserve verified signed mobile APK
+      - name: Preserve verified signed APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: watch-together-signed-${{ matrix.form }}
@@ -173,32 +178,37 @@ jobs:
         run: |
           set -euo pipefail
           tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
-          cat > notes.md <<EOF
-          Experimental anime-only Watch Together preview for mobile and tablet.
+          if [[ "$FORM" == mobile ]]; then
+            cat > notes.md <<EOF
+          AniLumos mobile/tablet preview.
 
-          - Join from Home, Browse, My List, anime details, or an invitation link; automatically open the host's anime and episode.
-          - Live floating comments above subtitles, quick chat without opening the dock, compact chat panel and local comments toggle.
-          - Eight-character host-approved room codes and branded anilumos://party/ links with a separate random room key; legacy 12-character invitations remain supported.
-          - Private encrypted rooms and code invites.
-          - Host-only, selected participant, or everyone playback permissions with instant reclaim and automatic reclaim on disconnect.
-          - Host-validated play/pause, seeking, speed, skip and episode requests; activity appears only in chat history, never floating comments.
-          - Watch Together lobby and room options now use shared AniLumos glass sheet, setting rows, and choice controls in the dock.
-          - Smooth ambient headers on anime and manga Home/Browse; compact join approval and no Journal overlay while the watch party panel is open.
-          - Clickable HTTPS room invitations open AniLumos and automatically join, with an official website download fallback.
-          - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
-          - TV and offline players are unchanged.
-          - Includes the prior ambient preview changes.
+          - Refined Watch Together chat, compact room settings, and room code copy feedback.
+          - Join, leave, disconnect and reconnect notices appear in chat only.
+          - Corrected next and previous chapter navigation independent of provider ordering.
+          - Primary AniList/MyAnimeList library now supplies progress, status and Continue Watching throughout the app.
+          - Anime background selection can be changed without clearing the existing choice.
+          - Includes previous encrypted rooms, HTTPS invitations, ambient updates and playback controls.
 
-          Unit tests, lint, package identity and release signature checked by this workflow. Two-device live testing is still required.
-
-          Based on AniLife. Uses code from Morphe and adapted InterTune transport. See LICENSE, source notices and docs/features/WATCH_TOGETHER.md.
+          Unit tests, lint, universal APK and release signature checked; live device testing still required.
           Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
           EOF
+          else
+            cat > notes.md <<EOF
+          AniLumos TV preview.
+
+          - Reopen the full anime background picker even when an anime background is already selected.
+          - Primary AniList/MyAnimeList library now supplies shared status and progress.
+          - Watch Together remains mobile/tablet only.
+
+          Unit tests, lint, package identity and signing checked; physical TV testing still required.
+          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
+          EOF
+          fi
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
           else
             gh release create "$tag" "dist/$ASSET" dist/SHA256SUMS --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "WATCH TOGETHER MOBILE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
+              --title "ANILUMOS ${FORM^^} PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
           fi
           echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
