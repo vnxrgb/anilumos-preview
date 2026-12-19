@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 889a9a871d50dbd8be60b43472c836e827ad291c
+          ref: 3fc19f68f3e89de40c66a8c8006ca0cb3ebfe9b2
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "889a9a871d50dbd8be60b43472c836e827ad291c"
+          test "$sha" = "3fc19f68f3e89de40c66a8c8006ca0cb3ebfe9b2"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -164,7 +164,9 @@ jobs:
           cat > notes.md <<EOF
           Experimental anime-only Watch Together preview for mobile and tablet.
 
-          - Private encrypted rooms, code invites and in-player text chat.
+          - Join from Home, Browse, My List, anime details, or an invitation link; automatically open the host's anime and episode.
+          - Redesigned docked text chat, room controls, member count, and sync status in portrait and landscape.
+          - Private encrypted rooms and code invites.
           - Host-driven play/pause, seeking, playback speed and episode synchronization.
           - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
           - TV and offline players are unchanged.
