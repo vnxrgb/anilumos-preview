@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   signed-preview:
+    # The targeted recovery commit repairs publishing without creating a duplicate build.
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[recovery-only]')
     name: Test and sign (${{ matrix.form }})
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -153,9 +155,21 @@ jobs:
         shell: bash
         run: rm -f .release/anilumos-release.jks keystore.properties
 
+      - name: Preserve verified signed mobile APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: watch-together-signed-${{ matrix.form }}
+          path: |
+            dist/${{ matrix.asset }}
+            dist/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Publish signed Watch Together prerelease
+        id: publish
+        continue-on-error: true
         env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+          GH_TOKEN: ${{ github.token }}
           GH_REPO: vnxrgb/anilumos-preview
         shell: bash
         run: |
@@ -185,16 +199,14 @@ jobs:
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
           else
-            gh release create "$tag" "dist/$ASSET" --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
+            gh release create "$tag" "dist/$ASSET" dist/SHA256SUMS --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
               --title "WATCH TOGETHER MOBILE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
           fi
           echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Preserve verified APK if publishing fails
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: watch-together-signed-${{ matrix.form }}-recovery
-          path: dist/*.apk
-          if-no-files-found: ignore
-          retention-days: 3
+      - name: Report release publishing failure without mislabeling the APK
+        if: steps.publish.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "::warning::GitHub Release publication failed. The verified release-signed APK is available in this run's artifacts instead."
+          echo "Release unavailable: download the signed APK and SHA256SUMS from this run's Artifacts." >> "$GITHUB_STEP_SUMMARY"
