@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: a73d15f2c9ed76140c19988c1a0dd09759cebd60
+          ref: 4737e25a6d80be78b807733996362a9022ea1c93
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "a73d15f2c9ed76140c19988c1a0dd09759cebd60"
+          test "$sha" = "4737e25a6d80be78b807733996362a9022ea1c93"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -168,7 +168,8 @@ jobs:
           - Live floating comments above subtitles, quick chat without opening the dock, compact chat panel and local comments toggle.
           - Eight-character host-approved room codes and branded anilumos://party/ links with a separate random room key; legacy 12-character invitations remain supported.
           - Private encrypted rooms and code invites.
-          - Host-driven play/pause, seeking, playback speed and episode synchronization.
+          - Host-only, selected participant, or everyone playback permissions with instant reclaim and automatic reclaim on disconnect.
+          - Host-validated play/pause, seeking, speed, skip and episode requests; activity appears only in chat history, never floating comments.
           - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
           - TV and offline players are unchanged.
           - Includes the prior ambient preview changes.
