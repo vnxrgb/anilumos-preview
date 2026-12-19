@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 4737e25a6d80be78b807733996362a9022ea1c93
+          ref: da5b732b2d38d62170641e7c89cd89442fcb3cbb
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "4737e25a6d80be78b807733996362a9022ea1c93"
+          test "$sha" = "da5b732b2d38d62170641e7c89cd89442fcb3cbb"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -170,6 +170,7 @@ jobs:
           - Private encrypted rooms and code invites.
           - Host-only, selected participant, or everyone playback permissions with instant reclaim and automatic reclaim on disconnect.
           - Host-validated play/pause, seeking, speed, skip and episode requests; activity appears only in chat history, never floating comments.
+          - Watch Together lobby and room options now use shared AniLumos glass sheet, setting rows, and choice controls in the dock.
           - Free public relays; no dedicated paid hosting. Availability and rate limits may vary.
           - TV and offline players are unchanged.
           - Includes the prior ambient preview changes.
