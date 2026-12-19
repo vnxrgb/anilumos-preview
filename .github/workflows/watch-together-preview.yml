@@ -13,8 +13,6 @@ concurrency:
 
 jobs:
   signed-preview:
-    # The targeted recovery commit repairs publishing without creating a duplicate build.
-    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[recovery-only]')
     name: Test and sign (${{ matrix.form }})
     runs-on: ubuntu-24.04
     timeout-minutes: 100
@@ -50,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 927838b8f9d44b87a5cad0d2bde87b8c56b2f21f
+          ref: c1b976fca8098705be3f1aa4b54cca4327ed316f
           persist-credentials: false
 
       - name: Record exact source
@@ -58,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "927838b8f9d44b87a5cad0d2bde87b8c56b2f21f"
+          test "$sha" = "c1b976fca8098705be3f1aa4b54cca4327ed316f"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
