@@ -25,6 +25,12 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
+            version_code: 28
+          - form: tv
+            variant: Tv
+            input: Anilumos_tv.apk
+            asset: AniLumos-TV-BETA-signed.apk
+            version_code: 29
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -41,12 +47,13 @@ jobs:
       VARIANT: ${{ matrix.variant }}
       INPUT_APK: ${{ matrix.input }}
       ASSET: ${{ matrix.asset }}
+      VERSION_CODE: ${{ matrix.version_code }}
     steps:
       - name: Check out pinned immersive ambient revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 766ff68523453a20eb7216af3e6079bf43e433ca
+          ref: 704f7d4b1318096d290ea9b11714c2f900392d42
           persist-credentials: false
 
       - name: Record exact source
@@ -54,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "766ff68523453a20eb7216af3e6079bf43e433ca"
+          test "$sha" = "704f7d4b1318096d290ea9b11714c2f900392d42"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -112,7 +119,7 @@ jobs:
           # End the debug build daemons before starting the release build.
           ./gradlew --stop
 
-      - name: Assemble release-signed mobile APK
+      - name: Assemble release-signed APK
         shell: bash
         run: |
           set -euo pipefail
@@ -134,7 +141,7 @@ jobs:
           test "${fingerprint,,}" = "${ANDROID_SIGNING_CERT_SHA256,,}"
           badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
           grep -Fq "name='com.anilumos.app'" <<< "$badging"
-          grep -Fq "versionCode='28'" <<< "$badging"
+          grep -Fq "versionCode='$VERSION_CODE'" <<< "$badging"
           manifest="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump xmltree "$apk" AndroidManifest.xml)"
           if [[ "$FORM" == tv ]]; then
             grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"
@@ -158,12 +165,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag="ambient-mobile-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
+          tag="ambient-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
           cat > notes.md <<EOF
-          Experimental mobile/tablet Ambient Cinema preview.
+          Experimental Ambient Cinema preview for $FORM.
 
           - Full-page scene-reactive ambient lighting, enabled by default.
-          - Scroll-reactive artwork lighting in Anime and Manga Home.
+          - Scroll-reactive artwork lighting in Home and Browse.
+          - Removed the rectangular strip behind details tabs.
+          - Downloads unchanged.
           - Ambient performance mode retains the previous softer effect.
           - Existing intensity control and theme-aware contrast retained.
 
@@ -176,7 +185,7 @@ jobs:
             gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
           else
             gh release create "$tag" "dist/$ASSET" --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "AMBIENT CINEMA MOBILE PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
+              --title "AMBIENT CINEMA ${FORM^^} PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
           fi
           echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
@@ -184,7 +193,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ambient-signed-mobile-recovery
+          name: ambient-signed-${{ matrix.form }}-recovery
           path: dist/*.apk
           if-no-files-found: ignore
           retention-days: 3
