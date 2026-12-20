@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 62dc1aa3653f5191de0342df27b4dad08c1de30e
+          ref: 06c679a6b5fcb80ad9ae1ea3c51e1e2c62cc890f
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "62dc1aa3653f5191de0342df27b4dad08c1de30e"
+          test "$sha" = "06c679a6b5fcb80ad9ae1ea3c51e1e2c62cc890f"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -206,7 +206,9 @@ jobs:
           - Increased Android version code and checked same-package/signature upgrade compatibility with the two preceding mobile previews.
           - Expanded Watch Together to nine public relays (eight passed the encrypted-event live probe); all previous relays, including Damus, are retained.
           - Staggered initial connections and reduced repeated failed-relay retries while other routes are healthy.
-          - Refined Watch Together chat, compact room settings, and room code copy feedback.
+          - Redesigned Watch Together with a rounded adaptive ambient panel, compact participant and invite rows, grouped chat activity, and a compact floating-comments control.
+          - Choose the same cached anime-character avatars used by AniLumos TV, directly from the mobile room profile; avatars appear in chat, join requests and room participants.
+          - Contrast-aware chat surfaces support light, dark and AMOLED themes.
           - Join, leave, disconnect and reconnect notices appear in chat only.
           - Corrected next and previous chapter navigation independent of provider ordering.
           - Primary AniList/MyAnimeList library now supplies progress, status and Continue Watching throughout the app.
