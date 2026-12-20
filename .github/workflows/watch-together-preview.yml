@@ -25,7 +25,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 28
+            version_code: 30
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 7a052c7743efdc7054ee42e150fc6ce8bbcc426e
+          ref: 62dc1aa3653f5191de0342df27b4dad08c1de30e
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "7a052c7743efdc7054ee42e150fc6ce8bbcc426e"
+          test "$sha" = "62dc1aa3653f5191de0342df27b4dad08c1de30e"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -148,6 +148,32 @@ jobs:
           cp "$apk" "dist/$ASSET"
           (cd dist && sha256sum "$ASSET" > SHA256SUMS)
 
+      - name: Check update compatibility against published mobile previews
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/35.0.1"
+          current="dist/$ASSET"
+          current_cert="$("$tools/apksigner" verify --print-certs "$current" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          test -n "$current_cert"
+          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11; do
+            previous="$(mktemp --suffix=.apk)"
+            curl --fail --silent --show-error --location --retry 3 \
+              "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/AniLumos-MOBILE-BETA-signed.apk" -o "$previous"
+            previous_cert="$("$tools/apksigner" verify --print-certs "$previous" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+            previous_badging="$("$tools/aapt" dump badging "$previous")"
+            grep -Fq "name='com.anilumos.app'" <<< "$previous_badging"
+            previous_code="$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*$/\1/p" <<< "$previous_badging")"
+            test -n "$previous_code"
+            test "$current_cert" = "$previous_cert"
+            if (( VERSION_CODE <= previous_code )); then
+              echo "::error::Mobile preview versionCode must exceed $previous_code from $tag"
+              exit 1
+            fi
+            echo "Upgrade metadata verified against $tag (versionCode $previous_code -> $VERSION_CODE)"
+            rm -f "$previous"
+          done
+
       - name: Remove signing material
         if: always()
         shell: bash
@@ -177,6 +203,7 @@ jobs:
             cat > notes.md <<EOF
           AniLumos mobile/tablet preview.
 
+          - Increased Android version code and checked same-package/signature upgrade compatibility with the two preceding mobile previews.
           - Expanded Watch Together to nine public relays (eight passed the encrypted-event live probe); all previous relays, including Damus, are retained.
           - Staggered initial connections and reduced repeated failed-relay retries while other routes are healthy.
           - Refined Watch Together chat, compact room settings, and room code copy feedback.
