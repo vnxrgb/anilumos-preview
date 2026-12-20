@@ -25,7 +25,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 33
+            version_code: 34
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 2f407f119c9d6af09da565668cc204cc609ef5b1
+          ref: 25b471fc4c2b9cd9cf38136cbf7db811277d6704
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "2f407f119c9d6af09da565668cc204cc609ef5b1"
+          test "$sha" = "25b471fc4c2b9cd9cf38136cbf7db811277d6704"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -203,6 +203,8 @@ jobs:
             cat > notes.md <<EOF
           AniLumos mobile/tablet preview.
 
+          - Anime and manga now have independent primary-library preferences, backed up separately. Existing choices are migrated once.
+          - Finishing a whole chapter automatically registers new matched titles or advances Reading/Plan to Read entries on both connected trackers, without lowering progress or changing ratings or protected statuses.
           - Fixed fullscreen expansion and chat restoration on phones and tablets. The room stays connected while the panel is collapsed; status bar placement no longer fights the dock layout.
           - Guests prefer the host's server and audio variant; incompatible episode cuts trigger bounded source matching with an explicit Watch anyway choice.
           - Manga My List now has the matching account pill and uses the shared AniList/MyAnimeList primary-library selection. Supported chapter changes still sync to both connected services.
