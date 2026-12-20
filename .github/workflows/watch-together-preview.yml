@@ -25,7 +25,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 30
+            version_code: 31
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 06c679a6b5fcb80ad9ae1ea3c51e1e2c62cc890f
+          ref: 2b63a0e030322e995a4f784020ae457487ba470c
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "06c679a6b5fcb80ad9ae1ea3c51e1e2c62cc890f"
+          test "$sha" = "2b63a0e030322e995a4f784020ae457487ba470c"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -156,7 +156,7 @@ jobs:
           current="dist/$ASSET"
           current_cert="$("$tools/apksigner" verify --print-certs "$current" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test -n "$current_cert"
-          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11; do
+          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13; do
             previous="$(mktemp --suffix=.apk)"
             curl --fail --silent --show-error --location --retry 3 \
               "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/AniLumos-MOBILE-BETA-signed.apk" -o "$previous"
@@ -203,12 +203,13 @@ jobs:
             cat > notes.md <<EOF
           AniLumos mobile/tablet preview.
 
-          - Increased Android version code and checked same-package/signature upgrade compatibility with the two preceding mobile previews.
+          - Increased Android version code and checked same-package/signature upgrade compatibility with the three preceding mobile previews.
           - Expanded Watch Together to nine public relays (eight passed the encrypted-event live probe); all previous relays, including Damus, are retained.
           - Staggered initial connections and reduced repeated failed-relay retries while other routes are healthy.
           - Redesigned Watch Together with a rounded adaptive ambient panel, compact participant and invite rows, grouped chat activity, and a compact floating-comments control.
           - Choose the same cached anime-character avatars used by AniLumos TV, directly from the mobile room profile; avatars appear in chat, join requests and room participants.
           - Contrast-aware chat surfaces support light, dark and AMOLED themes.
+          - Floating comments now use a real-time clock separate from Android animation scaling, with extra travel time for longer text and stationary comments when motion is disabled.
           - Join, leave, disconnect and reconnect notices appear in chat only.
           - Corrected next and previous chapter navigation independent of provider ordering.
           - Primary AniList/MyAnimeList library now supplies progress, status and Continue Watching throughout the app.
