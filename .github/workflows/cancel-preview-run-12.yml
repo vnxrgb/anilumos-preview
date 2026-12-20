@@ -1,0 +1,25 @@
+name: Cancel requested preview run 12
+on:
+  push:
+    branches: ["diagnostics/cancel-preview-run-12"]
+    paths: [".github/workflows/cancel-preview-run-12.yml"]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cancel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Cancel only mobile preview run 50557185838
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          state="$(gh api repos/vnxrgb/anilumos-preview/actions/runs/50557185838 --jq .status)"
+          if [[ "$state" == completed ]]; then
+            echo "Target already completed"
+          else
+            gh api --method POST repos/vnxrgb/anilumos-preview/actions/runs/50557185838/cancel
+            echo "Cancellation submitted"
+          fi
