@@ -25,7 +25,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 31
+            version_code: 32
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -48,7 +48,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 2b63a0e030322e995a4f784020ae457487ba470c
+          ref: 2a83454072b7f4e839fd4e52893999d79edded52
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +56,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "2b63a0e030322e995a4f784020ae457487ba470c"
+          test "$sha" = "2a83454072b7f4e839fd4e52893999d79edded52"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -156,7 +156,7 @@ jobs:
           current="dist/$ASSET"
           current_cert="$("$tools/apksigner" verify --print-certs "$current" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test -n "$current_cert"
-          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13; do
+          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13 watch-together-mobile-signed-2b63a0e03032-run14; do
             previous="$(mktemp --suffix=.apk)"
             curl --fail --silent --show-error --location --retry 3 \
               "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/AniLumos-MOBILE-BETA-signed.apk" -o "$previous"
@@ -203,7 +203,9 @@ jobs:
             cat > notes.md <<EOF
           AniLumos mobile/tablet preview.
 
-          - Increased Android version code and checked same-package/signature upgrade compatibility with the three preceding mobile previews.
+          - Guests prefer the host's server and audio variant; incompatible episode cuts trigger bounded source matching with an explicit Watch anyway choice.
+          - Manga My List now has the matching account pill and uses the shared AniList/MyAnimeList primary-library selection. Supported chapter changes still sync to both connected services.
+          - Increased Android version code and checked same-package/signature upgrade compatibility with the previous mobile previews.
           - Expanded Watch Together to nine public relays (eight passed the encrypted-event live probe); all previous relays, including Damus, are retained.
           - Staggered initial connections and reduced repeated failed-relay retries while other routes are healthy.
           - Redesigned Watch Together with a rounded adaptive ambient panel, compact participant and invite rows, grouped chat activity, and a compact floating-comments control.
