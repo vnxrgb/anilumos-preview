@@ -1,4 +1,4 @@
-name: Publish experimental Watch Together signed preview
+name: Publish experimental signed mobile preview
 on:
   push:
     branches: [main]
@@ -10,6 +10,9 @@ permissions:
 concurrency:
   group: watch-together-signed-preview
   cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx6g -Dfile.encoding=UTF-8
 
 jobs:
   signed-preview:
@@ -25,7 +28,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 34
+            version_code: 36
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -44,11 +47,11 @@ jobs:
       ASSET: ${{ matrix.asset }}
       VERSION_CODE: ${{ matrix.version_code }}
     steps:
-      - name: Check out pinned Watch Together revision
+      - name: Check out pinned mobile preview revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: 9ced8d405767a6780a4c1f64bdd83e7ca90d1b83
+          ref: 132a7ddf792bde7c9503af009d66459f63c7a296
           persist-credentials: false
 
       - name: Record exact source
@@ -56,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "9ced8d405767a6780a4c1f64bdd83e7ca90d1b83"
+          test "$sha" = "132a7ddf792bde7c9503af009d66459f63c7a296"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -110,16 +113,14 @@ jobs:
         run: |
           set -euo pipefail
           ./gradlew ":app:test${VARIANT}DebugUnitTest" ":app:lint${VARIANT}Debug" \
-            --max-workers=1 --no-configuration-cache --console=plain
-          # End the debug build daemons before starting the release build.
-          ./gradlew --stop
+            --max-workers=1 --no-daemon --no-configuration-cache --console=plain -Pkotlin.compiler.execution.strategy=in-process
 
       - name: Assemble release-signed APK
         shell: bash
         run: |
           set -euo pipefail
           ./gradlew ":app:assemble${VARIANT}Release" \
-            --max-workers=1 --no-configuration-cache --console=plain
+            --max-workers=1 --no-daemon --no-configuration-cache --console=plain -Pkotlin.compiler.execution.strategy=in-process
 
       - name: Verify universal APK and pinned signature
         shell: bash
@@ -137,6 +138,7 @@ jobs:
           badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
           grep -Fq "name='com.anilumos.app'" <<< "$badging"
           grep -Fq "versionCode='$VERSION_CODE'" <<< "$badging"
+          grep -Fq "versionName='2.6.1'" <<< "$badging"
           manifest="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump xmltree "$apk" AndroidManifest.xml)"
           if [[ "$FORM" == tv ]]; then
             grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"
@@ -174,6 +176,18 @@ jobs:
             rm -f "$previous"
           done
 
+          stable="$(mktemp --suffix=.apk)"
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/vnxrgb/Anilumos/releases/download/v2.6.0/Anilumos.apk" -o "$stable"
+          stable_cert="$("$tools/apksigner" verify --print-certs "$stable" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          stable_badging="$("$tools/aapt" dump badging "$stable")"
+          grep -Fq "name='com.anilumos.app'" <<< "$stable_badging"
+          grep -Fq "versionCode='35'" <<< "$stable_badging"
+          test "$current_cert" = "$stable_cert"
+          test "$VERSION_CODE" -gt 35
+          rm -f "$stable"
+          echo "Upgrade metadata verified against stable v2.6.0 (35 -> $VERSION_CODE)"
+
       - name: Remove signing material
         if: always()
         shell: bash
@@ -201,25 +215,10 @@ jobs:
           tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
           if [[ "$FORM" == mobile ]]; then
             cat > notes.md <<EOF
-          AniLumos mobile/tablet preview.
+          AniLumos v2.6.1 mobile/tablet preview (build 36).
 
-          - Anime and manga now have independent primary-library preferences, backed up separately. Existing choices are migrated once.
-          - Finishing a whole chapter automatically registers new matched titles or advances Reading/Plan to Read entries on both connected trackers, without lowering progress or changing ratings or protected statuses.
-          - Fixed fullscreen expansion and chat restoration on phones and tablets. The room stays connected while the panel is collapsed; status bar placement no longer fights the dock layout.
-          - Guests prefer the host's server and audio variant; incompatible episode cuts trigger bounded source matching with an explicit Watch anyway choice.
-          - Manga My List now has the matching account pill and uses the shared AniList/MyAnimeList primary-library selection. Supported chapter changes still sync to both connected services.
-          - Increased Android version code and checked same-package/signature upgrade compatibility with the previous mobile previews.
-          - Expanded Watch Together to nine public relays (eight passed the encrypted-event live probe); all previous relays, including Damus, are retained.
-          - Staggered initial connections and reduced repeated failed-relay retries while other routes are healthy.
-          - Redesigned Watch Together with a rounded adaptive ambient panel, compact participant and invite rows, grouped chat activity, and a compact floating-comments control.
-          - Choose the same cached anime-character avatars used by AniLumos TV, directly from the mobile room profile; avatars appear in chat, join requests and room participants.
-          - Contrast-aware chat surfaces support light, dark and AMOLED themes.
-          - Floating comments now use a real-time clock separate from Android animation scaling, with extra travel time for longer text and stationary comments when motion is disabled.
-          - Join, leave, disconnect and reconnect notices appear in chat only.
-          - Corrected next and previous chapter navigation independent of provider ordering.
-          - Primary AniList/MyAnimeList library now supplies progress, status and Continue Watching throughout the app.
-          - Anime background selection can be changed without clearing the existing choice.
-          - Includes previous encrypted rooms, HTTPS invitations, ambient updates and playback controls.
+          - Added Watch Together to the beginning of the guided tour, covering synchronized playback, invitations, chat and live comments.
+          - Updated the mobile tour version so returning users see the new walkthrough once.
 
           Unit tests, lint, universal APK and release signature checked; live device testing still required.
           Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
@@ -240,7 +239,7 @@ jobs:
             gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
           else
             gh release create "$tag" "dist/$ASSET" dist/SHA256SUMS --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "ANILUMOS ${FORM^^} PREVIEW | ${SOURCE_SHA:0:12}" --notes-file notes.md
+              --title "AniLumos v2.6.1 mobile preview | ${SOURCE_SHA:0:12}" --notes-file notes.md
           fi
           echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
 
