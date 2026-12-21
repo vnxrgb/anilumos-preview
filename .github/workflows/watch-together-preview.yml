@@ -28,7 +28,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 36
+            version_code: 37
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: a312ed1609cda78ecf42434f5cb8d7089523b2f2
+          ref: a0551f2bb237786342fee9599aaf421e4e30be43
           persist-credentials: false
 
       - name: Record exact source
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "a312ed1609cda78ecf42434f5cb8d7089523b2f2"
+          test "$sha" = "a0551f2bb237786342fee9599aaf421e4e30be43"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -158,7 +158,7 @@ jobs:
           current="dist/$ASSET"
           current_cert="$("$tools/apksigner" verify --print-certs "$current" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test -n "$current_cert"
-          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13 watch-together-mobile-signed-2b63a0e03032-run14 watch-together-mobile-signed-2a83454072b7-run15; do
+          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13 watch-together-mobile-signed-2b63a0e03032-run14 watch-together-mobile-signed-2a83454072b7-run15 watch-together-mobile-signed-a312ed1609cd-run20; do
             previous="$(mktemp --suffix=.apk)"
             curl --fail --silent --show-error --location --retry 3 \
               "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/AniLumos-MOBILE-BETA-signed.apk" -o "$previous"
@@ -215,9 +215,10 @@ jobs:
           tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
           if [[ "$FORM" == mobile ]]; then
             cat > notes.md <<EOF
-          AniLumos v2.6.1 mobile/tablet preview (build 36).
+          AniLumos v2.6.1 mobile/tablet preview (build 37).
 
-          - Added Watch Together to the beginning of the guided tour, covering synchronized playback, invitations, chat and live comments.
+          - Placed Watch Together directly after Discover and highlighted the actual people icon in the Home toolbar.
+          - Clarified how to join from Home and host a room from the player.
           - Updated the mobile tour version so returning users see the new walkthrough once.
 
           Unit tests, lint, universal APK and release signature checked; live device testing still required.
