@@ -1,4 +1,4 @@
-name: Publish experimental signed mobile preview
+name: Publish signed Watch Together mobile and TV previews
 on:
   push:
     branches: [main]
@@ -28,7 +28,14 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 39
+            version_code: 40
+            version_name: "2.6.1"
+          - form: tv
+            variant: Tv
+            input: Anilumos_tv.apk
+            asset: AniLumos-TV-BETA-signed.apk
+            version_code: 30
+            version_name: "1.0.2"
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -45,13 +52,14 @@ jobs:
       VARIANT: ${{ matrix.variant }}
       INPUT_APK: ${{ matrix.input }}
       ASSET: ${{ matrix.asset }}
+      VERSION_NAME: ${{ matrix.version_name }}
       VERSION_CODE: ${{ matrix.version_code }}
     steps:
-      - name: Check out pinned mobile preview revision
+      - name: Check out pinned Watch Together preview revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: bc45e582285534567624006c2f26a2ec3c95a0a4
+          ref: f47ec78ff01f28dc5811dacc82ce47a3ca4297ae
           persist-credentials: false
 
       - name: Record exact source
@@ -59,9 +67,16 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "bc45e582285534567624006c2f26a2ec3c95a0a4"
+          test "$sha" = "f47ec78ff01f28dc5811dacc82ce47a3ca4297ae"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Advance preview build numbers only
+        run: |
+          set -euo pipefail
+          sed -i 's/^val appVersionCode = 39$/val appVersionCode = 40/;s/^val tvVersionCode = 29$/val tvVersionCode = 30/' app/build.gradle.kts
+          grep -Fxq 'val appVersionCode = 40' app/build.gradle.kts
+          grep -Fxq 'val tvVersionCode = 30' app/build.gradle.kts
 
       - name: Require configured account integrations
         shell: bash
@@ -138,7 +153,7 @@ jobs:
           badging="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump badging "$apk")"
           grep -Fq "name='com.anilumos.app'" <<< "$badging"
           grep -Fq "versionCode='$VERSION_CODE'" <<< "$badging"
-          grep -Fq "versionName='2.6.1'" <<< "$badging"
+          grep -Fq "versionName='$VERSION_NAME'" <<< "$badging"
           manifest="$("$ANDROID_HOME/build-tools/35.0.1/aapt" dump xmltree "$apk" AndroidManifest.xml)"
           if [[ "$FORM" == tv ]]; then
             grep -Fq 'android.intent.category.LEANBACK_LAUNCHER' <<< "$manifest"
@@ -150,7 +165,7 @@ jobs:
           cp "$apk" "dist/$ASSET"
           (cd dist && sha256sum "$ASSET" > SHA256SUMS)
 
-      - name: Check update compatibility against published mobile previews
+      - name: Check update compatibility against published previews
         shell: bash
         run: |
           set -euo pipefail
@@ -158,10 +173,15 @@ jobs:
           current="dist/$ASSET"
           current_cert="$("$tools/apksigner" verify --print-certs "$current" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
           test -n "$current_cert"
-          for tag in watch-together-mobile-signed-55ad6d31de92-run10 watch-together-mobile-signed-7a052c7743ef-run11 watch-together-mobile-signed-06c679a6b5fc-run13 watch-together-mobile-signed-2b63a0e03032-run14 watch-together-mobile-signed-2a83454072b7-run15 watch-together-mobile-signed-a312ed1609cd-run20; do
+          if [[ "$FORM" == mobile ]]; then
+            tags=(watch-together-mobile-signed-bc45e5822855-run23)
+          else
+            tags=(watch-together-tv-signed-55ad6d31de92-run10)
+          fi
+          for tag in "${tags[@]}"; do
             previous="$(mktemp --suffix=.apk)"
             curl --fail --silent --show-error --location --retry 3 \
-              "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/AniLumos-MOBILE-BETA-signed.apk" -o "$previous"
+              "https://github.com/vnxrgb/anilumos-preview/releases/download/$tag/$ASSET" -o "$previous"
             previous_cert="$("$tools/apksigner" verify --print-certs "$previous" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
             previous_badging="$("$tools/aapt" dump badging "$previous")"
             grep -Fq "name='com.anilumos.app'" <<< "$previous_badging"
@@ -169,13 +189,14 @@ jobs:
             test -n "$previous_code"
             test "$current_cert" = "$previous_cert"
             if (( VERSION_CODE <= previous_code )); then
-              echo "::error::Mobile preview versionCode must exceed $previous_code from $tag"
+              echo "::error::$FORM preview versionCode must exceed $previous_code from $tag"
               exit 1
             fi
             echo "Upgrade metadata verified against $tag (versionCode $previous_code -> $VERSION_CODE)"
             rm -f "$previous"
           done
 
+          if [[ "$FORM" == tv ]]; then exit 0; fi
           stable="$(mktemp --suffix=.apk)"
           curl --fail --silent --show-error --location --retry 3 \
             "https://github.com/vnxrgb/Anilumos/releases/download/v2.6.0/Anilumos.apk" -o "$stable"
@@ -205,7 +226,6 @@ jobs:
 
       - name: Publish signed Watch Together prerelease
         id: publish
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: vnxrgb/anilumos-preview
@@ -213,42 +233,26 @@ jobs:
         run: |
           set -euo pipefail
           tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
-          if [[ "$FORM" == mobile ]]; then
-            cat > notes.md <<EOF
-          AniLumos v2.6.1 mobile/tablet preview (build 39).
+          cat > notes.md <<EOF
+          AniLumos $FORM v$VERSION_NAME preview (build $VERSION_CODE).
 
-          - Placed Watch Together directly after Discover and highlighted the actual people icon in the Home toolbar.
-          - Clarified how to join from Home and host a room from the player.
-          - Updated the mobile tour version so returning users see the new walkthrough once.
-          - Smooth animated double-tap zoom in the manga reader, with focal-point tracking and interruptible gestures.
-          - Restyled the Anime/Manga drop-down with Optical Glass, pill-shaped selection, adaptive tablet sizing and preserved guided-tour spotlight.
+          - Create or join a Watch Together room on TV using the remote.
+          - Pair a phone for chat and playback controls without adding a second viewer.
+          - Manage playback permissions and floating comments while watching.
 
-          Unit tests, lint, universal APK and release signature checked; live device testing still required.
-          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
+          On TV, open Watch Together in the native player and select Pair phone in a room.
+          On mobile, open Watch Together → Scan TV QR code. Both devices must be on the same local network.
+
+          Install the mobile APK on phones and tablets and the TV APK on Android TV or Fire TV.
+          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA (preview build numbers only).
           EOF
-          else
-            cat > notes.md <<EOF
-          AniLumos TV preview.
-
-          - Reopen the full anime background picker even when an anime background is already selected.
-          - Primary AniList/MyAnimeList library now supplies shared status and progress.
-          - Watch Together remains mobile/tablet only.
-
-          Unit tests, lint, package identity and signing checked; physical TV testing still required.
-          Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
-          EOF
-          fi
           if gh release view "$tag" --repo "$GH_REPO" >/dev/null 2>&1; then
             gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' | grep -Fxq "$ASSET"
           else
             gh release create "$tag" "dist/$ASSET" dist/SHA256SUMS --repo "$GH_REPO" --target "$GITHUB_SHA" --prerelease --latest=false \
-              --title "AniLumos v2.6.1 mobile preview | ${SOURCE_SHA:0:12}" --notes-file notes.md
+              --title "AniLumos $FORM v$VERSION_NAME preview (build $VERSION_CODE) | ${SOURCE_SHA:0:12}" --notes-file notes.md
           fi
           echo "Signed APK: https://github.com/$GH_REPO/releases/tag/$tag" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Report release publishing failure without mislabeling the APK
-        if: steps.publish.outcome == 'failure'
-        shell: bash
-        run: |
-          echo "::warning::GitHub Release publication failed. The verified release-signed APK is available in this run's artifacts instead."
-          echo "Release unavailable: download the signed APK and SHA256SUMS from this run's Artifacts." >> "$GITHUB_STEP_SUMMARY"
+          gh release download "$tag" --repo "$GH_REPO" --pattern "$ASSET" --dir downloaded
+          cmp "dist/$ASSET" "downloaded/$ASSET"
+          echo "Verified https://github.com/$GH_REPO/releases/download/$tag/$ASSET"
