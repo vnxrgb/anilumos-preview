@@ -28,7 +28,7 @@ jobs:
             variant: Mobile
             input: Anilumos.apk
             asset: AniLumos-MOBILE-BETA-signed.apk
-            version_code: 37
+            version_code: 38
     env:
       ANILIST_CLIENT_ID: ${{ vars.ANILIST_CLIENT_ID }}
       MAL_CLIENT_ID: ${{ vars.MAL_CLIENT_ID }}
@@ -51,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: vnxrgb/Anilumos
-          ref: a0551f2bb237786342fee9599aaf421e4e30be43
+          ref: 4a130d4b42e454fbe39f4d4eb5e7800085804ca9
           persist-credentials: false
 
       - name: Record exact source
@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           sha="$(git rev-parse HEAD)"
-          test "$sha" = "a0551f2bb237786342fee9599aaf421e4e30be43"
+          test "$sha" = "4a130d4b42e454fbe39f4d4eb5e7800085804ca9"
           echo "SOURCE_SHA=$sha" >> "$GITHUB_ENV"
           echo "Source: $sha" >> "$GITHUB_STEP_SUMMARY"
 
@@ -215,11 +215,12 @@ jobs:
           tag="watch-together-${FORM}-signed-${SOURCE_SHA:0:12}-run${GITHUB_RUN_NUMBER}"
           if [[ "$FORM" == mobile ]]; then
             cat > notes.md <<EOF
-          AniLumos v2.6.1 mobile/tablet preview (build 37).
+          AniLumos v2.6.1 mobile/tablet preview (build 38).
 
           - Placed Watch Together directly after Discover and highlighted the actual people icon in the Home toolbar.
           - Clarified how to join from Home and host a room from the player.
           - Updated the mobile tour version so returning users see the new walkthrough once.
+          - Smooth animated double-tap zoom in the manga reader, with focal-point tracking and interruptible gestures.
 
           Unit tests, lint, universal APK and release signature checked; live device testing still required.
           Source: https://github.com/vnxrgb/Anilumos/commit/$SOURCE_SHA
